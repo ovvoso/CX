@@ -1,0 +1,3 @@
+ALTER TABLE "payments" ADD COLUMN "cash_session_id" uuid NOT NULL;--> statement-breakpoint
+ALTER TABLE "payments" ADD CONSTRAINT "payments_restaurant_id_cash_session_id_cash_sessions_restaurant_id_id_fk" FOREIGN KEY ("restaurant_id","cash_session_id") REFERENCES "public"."cash_sessions"("restaurant_id","id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "payments_session_idx" ON "payments" USING btree ("restaurant_id","cash_session_id");
