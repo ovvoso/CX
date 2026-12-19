@@ -22,6 +22,7 @@ API REST (Hono + OpenAPI) : seule porte d'entrée vers PostgreSQL.
 | GET | `/v1/restaurants/{restaurantId}/menu` | propriétaire ou manager (tout le menu) |
 | POST, PATCH, DELETE | `/v1/restaurants/{restaurantId}/menu/categories[/{id}]` | propriétaire ou manager |
 | POST, PATCH, DELETE | `/v1/restaurants/{restaurantId}/menu/products[/{id}]` | propriétaire ou manager — `options` remplace toutes les options |
+| PUT, DELETE | `/v1/restaurants/{restaurantId}/menu/products/{id}/photo` | propriétaire ou manager — le corps du PUT est l'image (JPEG, PNG, WebP, 2 Mo au plus) ; 503 si le stockage n'est pas configuré |
 | GET | `/v1/device/menu` | caisse (catégories actives, produits disponibles) |
 | GET | `/v1/restaurants/{restaurantId}/staff` | propriétaire ou manager |
 | POST, PATCH, DELETE | `/v1/restaurants/{restaurantId}/staff[/{id}]` | propriétaire |
@@ -43,6 +44,7 @@ Suppressions : toujours **logiques** (`deleted_at`) pour le menu et le personnel
 | `PUBLIC_URL` | `http://localhost:3001` (adresse du back-office, qui relaie `/api/auth`) |
 | `CORS_ORIGINS` | `http://localhost:3001` |
 | `PORT` | `3000` |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | Stockage des photos (ADR 0009), tout ou rien. Sans elles, l'envoi de photos est désactivé. `S3_REGION` vaut `auto` par défaut. |
 
 ## Commandes
 

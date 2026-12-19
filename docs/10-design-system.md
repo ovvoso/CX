@@ -103,6 +103,10 @@ Disposition PC : catégories en haut, produits au centre, panier fixe à droite.
 |---|---|
 | ![Personnel](assets/back-office/personnel.png) | ![Réinitialisation du PIN](assets/back-office/personnel-pin.png) |
 
+| Photo d'un produit (réduite avant l'envoi) | Menu avec photos |
+|---|---|
+| ![Photo d'un produit](assets/back-office/menu-photo.png) | ![Menu avec photos](assets/back-office/menu-liste-photos.png) |
+
 ## Mise en œuvre
 
 - Jetons définis une seule fois dans `packages/ui/src/theme.css` (bloc `@theme` de Tailwind v4) : `bg-brand`, `text-ink-muted`, `border-border`, `font-display`… Ajout de `brand-soft` (`#FFF7ED`), fond très clair de l'élément actif dans la navigation.

@@ -1,5 +1,6 @@
 import type { Database } from "@cx/db";
 import type { Auth } from "./auth/better-auth.ts";
+import type { PhotoStorage } from "./lib/photo-storage.ts";
 
 export type MemberRole = "owner" | "manager";
 
@@ -22,4 +23,6 @@ export interface AppDeps {
   readonly db: Database;
   readonly auth: Auth;
   readonly corsOrigins: readonly string[];
+  /** `null` : stockage des photos non configuré (les envois répondent 503). */
+  readonly photos: PhotoStorage | null;
 }

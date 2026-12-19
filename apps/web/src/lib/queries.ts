@@ -122,6 +122,16 @@ export const useDeleteProduct = (restaurantId: string) =>
     apiRequest(`${base}/products/${id}`, z.undefined(), { method: "DELETE" }),
   );
 
+export const useSetProductPhoto = (restaurantId: string) =>
+  useMenuMutation(restaurantId, (base, { id, photo }: { id: string; photo: Blob }) =>
+    apiRequest(`${base}/products/${id}/photo`, menuProductSchema, { method: "PUT", body: photo }),
+  );
+
+export const useRemoveProductPhoto = (restaurantId: string) =>
+  useMenuMutation(restaurantId, (base, id: string) =>
+    apiRequest(`${base}/products/${id}/photo`, menuProductSchema, { method: "DELETE" }),
+  );
+
 /* ---------- Personnel ---------- */
 
 export const staffKey = (restaurantId: string) => ["restaurants", restaurantId, "staff"] as const;

@@ -6,6 +6,8 @@ import type { Patch } from "../../lib/types.ts";
 
 export type CategoryRow = typeof schema.categories.$inferSelect;
 export type ProductRow = typeof schema.products.$inferSelect;
+/** Produit tel qu'il est stocké : la clé de la photo, pas encore son adresse publique. */
+export type StoredProduct = Omit<MenuProduct, "imageUrl"> & { readonly imageKey: string | null };
 
 const { categories, products, productOptions, optionChoices } = schema;
 
@@ -68,7 +70,10 @@ export async function patchProduct(
   tx: TenantTransaction,
   id: string,
   patch: Patch<
-    Pick<ProductRow, "categoryId" | "name" | "price" | "isAvailable" | "sortOrder" | "deletedAt">
+    Pick<
+      ProductRow,
+      "categoryId" | "name" | "price" | "isAvailable" | "sortOrder" | "imageKey" | "deletedAt"
+    >
   >,
 ): Promise<void> {
   await tx
@@ -136,7 +141,7 @@ export async function retireOptions(tx: TenantTransaction, productId: string): P
 export async function loadProducts(
   tx: TenantTransaction,
   filter: { productId?: string; productIds?: readonly string[]; onlyAvailable?: boolean } = {},
-): Promise<MenuProduct[]> {
+): Promise<StoredProduct[]> {
   const conditions = [isNull(products.deletedAt)];
   if (filter.productId !== undefined) {
     conditions.push(eq(products.id, filter.productId));
@@ -195,6 +200,7 @@ export async function loadProducts(
     price: product.price,
     isAvailable: product.isAvailable,
     sortOrder: product.sortOrder,
+    imageKey: product.imageKey,
     options: options
       .filter((option) => option.productId === product.id)
       .map((option) => ({

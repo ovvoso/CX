@@ -12,6 +12,7 @@ import type { Actor } from "../../lib/actor.ts";
 import { writeAudit } from "../../lib/audit.ts";
 import { ApiError, notFound } from "../../lib/errors.ts";
 import { newId } from "../../lib/ids.ts";
+import type { PhotoStorage } from "../../lib/photo-storage.ts";
 import {
   type CategoryRow,
   countLiveProducts,
@@ -24,7 +25,17 @@ import {
   patchCategory,
   patchProduct,
   retireOptions,
+  type StoredProduct,
 } from "./menu.repository.ts";
+
+/** Remplace la clé de la photo par son adresse publique. */
+export function presentProduct(photos: PhotoStorage | null, product: StoredProduct): MenuProduct {
+  const { imageKey, ...rest } = product;
+  return {
+    ...rest,
+    imageUrl: imageKey === null || photos === null ? null : photos.urlOf(imageKey),
+  };
+}
 
 function toCategory(row: CategoryRow): Category {
   return {
@@ -36,7 +47,7 @@ function toCategory(row: CategoryRow): Category {
   };
 }
 
-function audit(
+export function audit(
   tx: TenantTransaction,
   actor: Actor,
   action: string,
@@ -61,6 +72,7 @@ function audit(
  */
 export function getMenu(
   db: Database,
+  photos: PhotoStorage | null,
   restaurantId: string,
   audience: "back-office" | "pos",
 ): Promise<Menu> {
@@ -68,9 +80,9 @@ export function getMenu(
     const all = (await listCategories(tx)).map(toCategory);
     const categories = audience === "pos" ? all.filter((c) => c.isActive) : all;
     const visible = new Set(categories.map((c) => c.id));
-    const products = (await loadProducts(tx, { onlyAvailable: audience === "pos" })).filter((p) =>
-      visible.has(p.categoryId),
-    );
+    const products = (await loadProducts(tx, { onlyAvailable: audience === "pos" }))
+      .filter((p) => visible.has(p.categoryId))
+      .map((p) => presentProduct(photos, p));
     return { categories, products };
   });
 }
@@ -129,6 +141,7 @@ export function deleteCategory(db: Database, actor: Actor, id: string): Promise<
 
 export function createProduct(
   db: Database,
+  photos: PhotoStorage | null,
   actor: Actor,
   input: CreateProductInput,
 ): Promise<MenuProduct> {
@@ -147,7 +160,7 @@ export function createProduct(
     await insertOptions(tx, actor.restaurantId, id, input.options ?? []);
     const product = await requireProduct(tx, id);
     await audit(tx, actor, "product.created", "products", id, { after: product });
-    return product;
+    return presentProduct(photos, product);
   });
 }
 
@@ -158,6 +171,7 @@ export function createProduct(
  */
 export function updateProduct(
   db: Database,
+  photos: PhotoStorage | null,
   actor: Actor,
   id: string,
   input: UpdateProductInput,
@@ -181,7 +195,7 @@ export function updateProduct(
       });
     }
     await audit(tx, actor, "product.updated", "products", id, { before, after });
-    return after;
+    return presentProduct(photos, after);
   });
 }
 
@@ -202,7 +216,7 @@ async function requireCategory(tx: TenantTransaction, id: string): Promise<Categ
   return row;
 }
 
-async function requireProduct(tx: TenantTransaction, id: string): Promise<MenuProduct> {
+export async function requireProduct(tx: TenantTransaction, id: string): Promise<StoredProduct> {
   const [product] = await loadProducts(tx, { productId: id });
   if (product === undefined) {
     throw notFound("Produit");
