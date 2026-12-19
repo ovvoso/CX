@@ -143,6 +143,7 @@ Vitest (unitaires et intégration), Playwright (parcours web et caisse), Testcon
 | TanStack Router | 1.171.0 (étape 4) |
 | Zustand | 5.1.0 (étape 4) |
 | hash-wasm | 4.13.0 (étape 4, vérification des PIN Argon2id sur la caisse) |
+| uuid (v7, caisse) | 14.0.3 (étape 4, identifiants créés par la caisse) |
 | PostgreSQL (CI) | 18 |
 
 Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont figées à l'étape où elles sont ajoutées, et ce tableau est complété dans la même PR.
