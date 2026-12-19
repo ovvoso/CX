@@ -10,7 +10,7 @@ const STEPS = [
     icon: UtensilsCrossed,
     title: "Créer le menu",
     text: "Catégories, produits, options et prix.",
-    href: null,
+    href: "/menu",
   },
   {
     icon: Users,
