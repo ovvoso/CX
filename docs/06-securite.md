@@ -41,7 +41,7 @@ sequenceDiagram
 - **Jeton d'appareil** : `cxd.<restaurantId>.<deviceId>.<secret>`, secret de 256 bits aléatoires. Il n'est montré **qu'une fois**, à l'enregistrement ; la base ne garde que son SHA-256, comparé en temps constant. Le restaurant et l'appareil lisibles dans le jeton servent seulement à retrouver la caisse sous RLS : un jeton présenté avec un autre restaurant est refusé.
 - **Révocation** : `POST /v1/restaurants/{restaurantId}/devices/{deviceId}/revoke`. Le jeton est refusé dès la requête suivante (`401 DEVICE_REVOKED`).
 - **PIN du personnel** : 4 à 6 chiffres, les codes évidents (1111, 1234, 9876…) sont refusés. Seul le propriétaire ajoute, modifie ou retire un employé et change son PIN ; le manager consulte la liste. Le PIN est haché en Argon2id avant d'entrer en base et n'est jamais renvoyé.
-- **PIN à la caisse** : `GET /v1/device/staff` (jeton d'appareil) renvoie le personnel actif avec les PIN **hachés** ; la caisse vérifie le PIN elle-même, en ligne comme hors ligne, et applique le verrouillage après 5 essais ratés (étape 4).
+- **PIN à la caisse** : `GET /v1/device/staff` (jeton d'appareil) renvoie le personnel actif avec les PIN **hachés** ; la caisse vérifie le PIN elle-même (Argon2id compilé en WebAssembly, `hash-wasm`), en ligne comme hors ligne : le PIN ne quitte jamais l'appareil. Au 5e échec de suite, la caisse se bloque 1 minute, puis 2, 4… jusqu'à 15 minutes ; un PIN correct remet le compteur à zéro. Le blocage survit à un redémarrage de l'application.
 - **Photos des produits** (ADR 0009) : le format est reconnu par les premiers octets du fichier (JPEG, PNG ou WebP ; jamais SVG, qui peut contenir du script), 2 Mo au plus, quel que soit le type annoncé. La clé est créée par le serveur (`restaurants/<id>/products/<id>/<uuid>.webp`) : le client ne choisit jamais le chemin. Les clés d'accès S3 sont des secrets (variables `S3_*`).
 - **Audit** : `restaurant.created`, `device.registered`, `device.revoked`, `category.*`, `product.*` (dont `product.price_changed` avec l'ancien et le nouveau prix, et `product.photo_changed` avec l'ancienne et la nouvelle clé), `staff.created`, `staff.updated`, `staff.role_changed`, `staff.pin_reset`, `staff.deleted`. Le PIN et son hachage n'y figurent jamais.
 - **Actions de la caisse** : chaque envoi porte l'employé qui agit ; l'API vérifie qu'il existe et qu'il est actif. Remise, remboursement et écart de caisse exigent en plus un manager ou le propriétaire (`approvedBy`), sinon `403 MANAGER_APPROVAL_REQUIRED`. Tracé : `cash_session.opened`, `cash_session.closed`, `cash_session.variance`, `cash_movement.in|out`, `order.created`, `order.discount_applied`, `order.cancelled`, `payment.recorded`, `order.refunded` (acteur : l'employé, avec l'appareil). `audit_logs.actor_id` est un texte, car les identifiants de comptes Better Auth ne sont pas des UUID.
@@ -101,7 +101,8 @@ Enregistré pour : connexion, changement d'utilisateur, annulation, remboursemen
 
 - Mises à jour signées (Tauri updater) ; refuser une mise à jour non signée.
 - Permissions Tauri minimales (liste blanche).
-- Base SQLite dans le dossier applicatif ; jeton d'appareil dans le coffre du système.
+- Base SQLite dans le dossier applicatif ; jeton d'appareil dans le coffre du système. En mode navigateur (PWA de secours, développement), le jeton reste dans le stockage local du navigateur : ce mode ne sert qu'en dépannage.
+- Un jeton refusé par l'API (caisse révoquée) est effacé et la caisse revient à l'écran d'activation.
 - Un appareil perdu ou volé est révoqué depuis le back-office.
 
 ## Chaîne d'approvisionnement

@@ -85,6 +85,16 @@ Détails d'impression : [08 — Impression et matériel](08-impression-materiel.
 
 Disposition PC : catégories en haut, produits au centre, panier fixe à droite. Sur tablette en portrait, le panier passe en bas.
 
+## Caisse (étape 4)
+
+| Activation de la caisse | Choix de l'employé |
+|---|---|
+| ![Activation](assets/caisse/activation.png) | ![Employés](assets/caisse/employes.png) |
+
+| Saisie du PIN (pavé tactile ou clavier) | Blocage après 5 PIN ratés |
+|---|---|
+| ![PIN](assets/caisse/pin.png) | ![PIN bloqué](assets/caisse/pin-bloque.png) |
+
 ## Back-office (étape 3)
 
 | Connexion | Caisses |

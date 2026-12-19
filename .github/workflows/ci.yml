@@ -60,6 +60,8 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: 1
         run: pnpm --filter @cx/web build
+      - name: Build de la caisse (Vite)
+        run: pnpm --filter @cx/pos build
       - name: Vulnérabilités critiques
         run: pnpm audit --audit-level critical
 

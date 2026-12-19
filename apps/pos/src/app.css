@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "@cx/ui/theme.css";
+
+/* Les composants du design system sont aussi analysés pour générer leurs classes. */
+@source "../../../packages/ui/src";
+
+/* Caisse : texte courant à 18 px, pas de sélection de texte ni de zoom au double appui (docs/10). */
+html {
+  font-size: 18px;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input {
+  -webkit-user-select: text;
+  user-select: text;
+}
