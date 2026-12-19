@@ -1,20 +1,10 @@
 import type { z } from "zod";
+import { ApiClientError, OFFLINE_MESSAGE } from "./api-error.ts";
 import { API_URL } from "./config.ts";
+import { demoRequest } from "./demo/demo-api.ts";
+import { DEMO_TOKEN } from "./demo/demo-data.ts";
 
-/** Erreur renvoyée par l'API, avec son code stable (docs/03, « Erreurs »). */
-export class ApiClientError extends Error {
-  readonly status: number;
-  readonly code: string;
-
-  constructor(status: number, code: string, message: string) {
-    super(message);
-    this.name = "ApiClientError";
-    this.status = status;
-    this.code = code;
-  }
-}
-
-export const OFFLINE_MESSAGE = "Le serveur ne répond pas. Vérifiez la connexion internet.";
+export { ApiClientError, OFFLINE_MESSAGE };
 
 /**
  * Appel de l'API par la caisse, avec son jeton d'appareil. La réponse est validée par le schéma
@@ -26,6 +16,9 @@ export async function posRequest<T extends z.ZodType>(
   schema: T,
   init: { method?: string; body?: unknown } = {},
 ): Promise<z.infer<T>> {
+  if (token === DEMO_TOKEN) {
+    return schema.parse(await demoRequest(init.method ?? "GET", path, init.body));
+  }
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {

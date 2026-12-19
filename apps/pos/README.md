@@ -7,6 +7,10 @@ Caisse (React + Vite, emballée par Tauri 2 pour Windows et Android, ADR 0002).
 - **Pièces** : `lib/session.ts` (état Zustand), `lib/vault.ts` (coffre du jeton), `lib/pin.ts` (vérification Argon2id locale), `lib/lockout.ts` (blocage après 5 PIN ratés), `router.tsx` (TanStack Router, adresses en `#/…`), `lib/cart.ts` et `lib/cart-store.ts` (panier, lignes calculées par `@cx/domain`), `lib/cash.ts` (montants proposés en un appui), `components/checkout-dialog.tsx` (encaissement).
 - **Vente** : la commande est créée sur le serveur au premier paiement, avec un identifiant fixé dès le début de la vente : un envoi refait ne crée pas de doublon. Paiement mixte possible (ex. Orange Money puis espèces). L'API recalcule le total et refuse un écart.
 
+## Mode démo
+
+« Essayer en démo » sur l'écran d'activation ouvre la caisse sans code ni serveur : `lib/demo/demo-data.ts` (caisse, deux employés, menu fictifs) et `lib/demo/demo-api.ts` (répond aux mêmes adresses que l'API, avec les règles de `@cx/domain`, ventes gardées dans le stockage local). `posRequest` y bascule quand le jeton est `demo`. PIN : Mamadou Bah 2580, Kadiatou Sylla 1379. « Quitter la démo » efface tout et revient à l'activation.
+
 ## Lancer en local
 
 1. API et back-office lancés (voir `apps/web/README.md`), avec `http://localhost:5173` (et pour l'application native `tauri://localhost,http://tauri.localhost`) dans `CORS_ORIGINS` de l'API.

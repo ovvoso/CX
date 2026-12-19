@@ -20,7 +20,7 @@ export function SaleScreen() {
   const session = useCashSession();
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-full flex-col">
       <header className="flex items-center justify-between gap-4 border-b border-border bg-surface px-4 py-2">
         <div className="flex items-center gap-3">
           <Logo size={36} />

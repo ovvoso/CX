@@ -6,6 +6,7 @@ import {
   Outlet,
   redirect,
 } from "@tanstack/react-router";
+import { DemoBanner } from "./components/demo-banner.tsx";
 import { useSession } from "./lib/session.ts";
 import { ActivationScreen } from "./screens/activation.tsx";
 import { SaleScreen } from "./screens/sale.tsx";
@@ -13,8 +14,11 @@ import { StaffLoginScreen } from "./screens/staff-login.tsx";
 
 const rootRoute = createRootRoute({
   component: () => (
-    <div className="min-h-dvh bg-background text-ink">
-      <Outlet />
+    <div className="flex h-dvh flex-col bg-background text-ink">
+      <DemoBanner />
+      <div className="min-h-0 flex-1 overflow-auto">
+        <Outlet />
+      </div>
     </div>
   ),
 });
