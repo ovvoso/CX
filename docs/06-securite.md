@@ -103,7 +103,7 @@ Enregistré pour : connexion, changement d'utilisateur, annulation, remboursemen
 - Permissions Tauri minimales (liste blanche).
 - Base SQLite dans le dossier applicatif ; jeton d'appareil dans le coffre du système. Sous Windows, c'est le Gestionnaire d'identification (service `cx-caisse`) ; sous Android, un fichier du dossier privé de l'application, que les autres applications ne peuvent pas lire. Le code natif refuse d'enregistrer ce qui n'a pas la forme d'un jeton. En mode navigateur (PWA de secours, développement), le jeton reste dans le stockage local du navigateur : ce mode ne sert qu'en dépannage.
 - L'interface n'a accès qu'aux trois commandes du coffre (lire, écrire, effacer) et aux permissions `core:default` : ni fichiers, ni shell, ni réseau natif.
-- CSP de la fenêtre : scripts et styles de l'application seulement ; appels réseau vers l'API en HTTPS (et `localhost:3000` pour le développement) ; images en HTTPS (photos des produits).
+- CSP de la fenêtre : scripts et styles de l'application seulement (avec `wasm-unsafe-eval`, nécessaire au WebAssembly qui vérifie les PIN ; il n'autorise pas `eval`) ; appels réseau vers l'API en HTTPS (et `localhost:3000` pour le développement) ; images en HTTPS (photos des produits).
 - Un jeton refusé par l'API (caisse révoquée) est effacé et la caisse revient à l'écran d'activation.
 - **Mode démo** (« Essayer en démo » sur l'écran d'activation) : la caisse répond elle-même avec un menu et des employés fictifs, sans jeton ni réseau. Il n'ouvre aucun accès au serveur ni aux données d'un restaurant ; ses ventes restent dans le stockage local et sont effacées en quittant la démo. Un bandeau permanent le signale.
 - Un appareil perdu ou volé est révoqué depuis le back-office.
