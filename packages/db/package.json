@@ -12,7 +12,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:custom": "drizzle-kit generate --custom"
+    "db:custom": "drizzle-kit generate --custom",
+    "db:migrate": "node --env-file-if-exists=../../apps/api/.env src/scripts/migrate.ts"
   },
   "dependencies": {
     "@cx/contracts": "workspace:*",

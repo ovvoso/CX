@@ -1,0 +1,49 @@
+/*
+ * Jetons du design system CX (docs/10-design-system.md), définis UNE seule fois.
+ * Tailwind v4 en tire les classes : bg-brand, text-ink-muted, border-border, font-display…
+ * Aucune couleur en dur ailleurs.
+ */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+
+@theme {
+  --color-brand: #c2410c;
+  --color-brand-hover: #9a3412;
+  --color-brand-bright: #f97316;
+  --color-brand-soft: #fff7ed;
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+  --color-border: #e7e5e4;
+  --color-surface: #ffffff;
+  --color-background: #fafaf9;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+  --color-info: #1d4ed8;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
+
+  --radius-field: 8px;
+  --radius-button: 12px;
+  --radius-card: 16px;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-background);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}

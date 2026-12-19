@@ -131,6 +131,13 @@ Vitest (unitaires et intégration), Playwright (parcours web et caisse), Testcon
 | @node-rs/argon2 | 2.2.2 (étape 2) |
 | pino | 10.4.0 (étape 2) |
 | uuid (v7) | 14.0.3 (étape 2) |
+| Next.js / React | 16.5.3 / 19.3.1 (étape 3) |
+| Tailwind CSS (+ @tailwindcss/postcss) | 4.3.5 (étape 3) |
+| TanStack Query | 5.108.9 (étape 3) |
+| React Hook Form / @hookform/resolvers | 7.93.0 / 7.0.22 (étape 3) |
+| Lucide (lucide-react) | 1.94.0 (étape 3) |
+| class-variance-authority / clsx / tailwind-merge | 0.7.1 / 2.1.1 / 3.7.3 (étape 3, base des composants shadcn/ui) |
+| Fontsource Inter / Space Grotesk | 5.3.2 / 5.3.1 (étape 3, polices embarquées) |
 | PostgreSQL (CI) | 18 |
 
 Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont figées à l'étape où elles sont ajoutées, et ce tableau est complété dans la même PR.
@@ -146,7 +153,9 @@ Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont fig�
 | `pnpm arch` | Vérifie les règles de dépendance entre paquets |
 | `pnpm test` | Lance les tests |
 | `pnpm check` | Tout ce qui précède, comme la CI |
+| `pnpm --filter @cx/db db:migrate` | Applique les migrations sur `DATABASE_URL` (lit `apps/api/.env`) |
 | `pnpm --filter @cx/api dev` | Lance l'API en local (lit `apps/api/.env`) |
+| `pnpm --filter @cx/web dev` | Lance le back-office sur http://localhost:3001 (`API_URL` vers l'API) |
 | `pnpm --filter @cx/api restaurant:create "<nom>" <e-mail>` | Crée un restaurant pour un compte déjà inscrit |
 
 ## Interdits sans ADR
@@ -154,4 +163,4 @@ Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont fig�
 ORM ou framework HTTP supplémentaire, autre bibliothèque d'état, CSS-in-JS, GraphQL, microservices, Redis, file de messages externe, base NoSQL.
 
 ---
-_Dernière révision : 19/12/2026 (étape 2b : API, authentification)_
+_Dernière révision : 19/12/2026 (étape 3 : back-office)_

@@ -6,14 +6,30 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "next build",
+    "start": "next start --port 3001",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@cx/contracts": "workspace:*",
-    "@cx/ui": "workspace:*"
+    "@cx/ui": "workspace:*",
+    "@hookform/resolvers": "7.0.22",
+    "@tanstack/react-query": "5.108.9",
+    "lucide-react": "1.94.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.93.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@cx/config": "workspace:*"
+    "@cx/config": "workspace:*",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5"
   }
 }

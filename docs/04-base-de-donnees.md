@@ -283,6 +283,7 @@ Migration `0003_paiements_par_session.sql` : `payments.cash_session_id` (obligat
 
 ## Migrations
 
+- Appliquées par `pnpm --filter @cx/db db:migrate` (sur `DATABASE_URL`) ; les tests d'intégration les appliquent eux-mêmes sur leur base jetable.
 - Générées par `pnpm --filter @cx/db db:generate` à partir du schéma ; les politiques RLS et triggers sont écrits à la main dans une migration SQL dédiée (`db:custom`), relue ligne à ligne.
 - Une migration par PR qui change le schéma, relue avec attention.
 - Migrations **compatibles avec la version précédente** de l'application (ajouter avant de supprimer ; renommer en deux temps).
