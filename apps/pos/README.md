@@ -26,7 +26,8 @@ Le même code est emballé dans une application native (`src-tauri/`). Le jeton 
 - `pnpm --filter @cx/pos tauri build` : installateurs `.msi` et `.exe` dans `src-tauri/target/release/bundle/`. Pour viser l'API de production : `VITE_API_URL=https://… pnpm --filter @cx/pos tauri build`.
 - La CI (« Caisse Windows ») construit les installateurs sur Windows et les joint au run pendant 14 jours. Ils ne sont pas encore signés (étape 8) : Windows affiche un avertissement SmartScreen.
 - L'identifiant `com.cxcaisse.app` est provisoire, lié au choix du nom de domaine.
-- Android viendra dans une PR suivante (SDK Android, signature de l'APK).
+- Android : `pnpm --filter @cx/pos tauri android init` puis `tauri android build --apk --target aarch64 armv7` (prérequis : SDK et NDK Android, `ANDROID_HOME` et `NDK_HOME`, Java 17). Le projet Android (`src-tauri/gen/android`) est généré, pas versionné.
+- La CI (« Caisse Android ») construit un APK universel (tablettes ARM 64 et 32 bits) et le signe avec une clé de test jetable : il s'installe pour essayer (autoriser les sources inconnues), mais chaque nouvelle version demande de désinstaller la précédente. La vraie signature arrive à l'étape 8.
 
 ## Commandes
 

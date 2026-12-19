@@ -1,3 +1,4 @@
 # Produits de compilation Rust et fichiers générés par Tauri.
 /target/
 /gen/schemas
+/gen/android

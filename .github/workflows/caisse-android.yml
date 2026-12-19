@@ -1,0 +1,80 @@
+name: Caisse Android
+
+# Construit l'APK Android de la caisse (Tauri 2), pour tablettes ARM 64 et 32 bits.
+# Le projet Android (src-tauri/gen/android) est généré à chaque build. L'APK est signé avec une
+# clé de test jetable : installable pour essayer, mais une nouvelle version demande de
+# désinstaller la précédente. La vraie signature arrive à l'étape 8.
+
+on:
+  pull_request:
+    paths:
+      - apps/pos/**
+      - packages/**
+      - pnpm-lock.yaml
+      - .github/workflows/caisse-android.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/pos/**
+      - packages/**
+      - pnpm-lock.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caisse-android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  android:
+    name: APK Android (arm64, armv7)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/pos/src-tauri
+      - run: pnpm install --frozen-lockfile
+      - name: Projet Android
+        working-directory: apps/pos
+        run: |
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          NDK_HOME="$ANDROID_NDK_LATEST_HOME" pnpm tauri android init --ci --skip-targets-install
+      - name: Build de l'APK
+        working-directory: apps/pos
+        run: pnpm tauri android build --apk --target aarch64 armv7 --ci
+      - name: Signature avec une clé de test jetable
+        working-directory: apps/pos/src-tauri/gen/android/app/build/outputs/apk/universal/release
+        run: |
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          PASS="$(openssl rand -hex 16)"
+          keytool -genkeypair -keystore test.jks -alias cx -keyalg RSA -keysize 2048 -validity 30 \
+            -storepass "$PASS" -keypass "$PASS" -dname "CN=CX Caisse test"
+          "$BUILD_TOOLS/zipalign" -f 4 app-universal-release-unsigned.apk aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks test.jks --ks-pass "pass:$PASS" \
+            --out cx-caisse-test.apk aligned.apk
+          "$BUILD_TOOLS/apksigner" verify cx-caisse-test.apk
+          rm test.jks
+      - uses: actions/upload-artifact@v5
+        with:
+          name: caisse-android
+          path: apps/pos/src-tauri/gen/android/app/build/outputs/apk/universal/release/cx-caisse-test.apk
+          if-no-files-found: error
+          retention-days: 14

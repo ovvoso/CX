@@ -5,12 +5,13 @@
 //! - Android : fichier dans le dossier privé de l'application, inaccessible aux autres
 //!   applications (bac à sable Android). Passage au Keystore Android prévu avec les builds signés.
 
-const SERVICE: &str = "cx-caisse";
 const ACCOUNT: &str = "device-token";
 
 #[cfg(not(mobile))]
 mod store {
-    use super::{ACCOUNT, SERVICE};
+    use super::ACCOUNT;
+
+    const SERVICE: &str = "cx-caisse";
 
     fn entry() -> Result<keyring::Entry, String> {
         keyring::Entry::new(SERVICE, ACCOUNT).map_err(|error| error.to_string())
