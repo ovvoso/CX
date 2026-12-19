@@ -8,7 +8,7 @@
 
 ## Impact sur la documentation
 
-<!-- Cocher une seule case. -->
+<!-- Cocher ce qui s'applique. « Aucun impact » exige une explication. -->
 - [ ] Documents mis à jour dans cette PR : <!-- lesquels -->
 - [ ] Changement majeur : ADR accepté par le propriétaire du projet : <!-- lien -->
 - [ ] Aucun impact sur la documentation : <!-- expliquer pourquoi -->
