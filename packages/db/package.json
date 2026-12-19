@@ -1,0 +1,22 @@
+{
+  "name": "@cx/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Schéma Drizzle PostgreSQL, migrations et politiques RLS.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@cx/contracts": "workspace:*",
+    "@cx/domain": "workspace:*"
+  },
+  "devDependencies": {
+    "@cx/config": "workspace:*"
+  }
+}

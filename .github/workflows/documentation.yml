@@ -1,0 +1,29 @@
+name: Documentation
+
+# Relancé aussi quand la description de la PR change (case « Aucun impact » cochée).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    name: Documentation à jour
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Vérifier l'impact sur la documentation
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          git diff --name-only ${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }} > /tmp/changes.txt
+          printf '%s' "$BODY" > /tmp/body.txt
+          node scripts/check-docs-impact.ts /tmp/changes.txt /tmp/body.txt

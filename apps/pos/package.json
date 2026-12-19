@@ -1,0 +1,23 @@
+{
+  "name": "@cx/pos",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Caisse (React + Vite, emballée par Tauri 2 pour Windows et Android).",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@cx/contracts": "workspace:*",
+    "@cx/domain": "workspace:*",
+    "@cx/db-local": "workspace:*",
+    "@cx/sync": "workspace:*",
+    "@cx/ui": "workspace:*",
+    "@cx/printing": "workspace:*"
+  },
+  "devDependencies": {
+    "@cx/config": "workspace:*"
+  }
+}

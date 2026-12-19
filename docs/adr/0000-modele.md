@@ -1,7 +1,8 @@
 # NNNN — Titre court de la décision
 
-- **Statut** : proposé | accepté | remplacé par NNNN
+- **Statut** : proposé | accepté | rejeté | remplacé par NNNN
 - **Date** : JJ/MM/AAAA
+- **Validé par** : (propriétaire du projet, date de l'accord)
 
 ## Contexte
 Quel problème, quelles contraintes ?

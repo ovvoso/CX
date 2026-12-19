@@ -4,6 +4,8 @@ Un ADR trace **une** décision : le contexte, le choix, les conséquences. Il ne
 
 Modèle : [0000-modele.md](0000-modele.md).
 
+Statuts : **proposé** (en discussion) → **accepté** (validé par le propriétaire du projet) ou **rejeté**. Plus tard, un ADR accepté peut devenir **remplacé par NNNN**. Aucun document ni code ne suit une décision tant qu'elle n'est pas acceptée.
+
 | N° | Décision | Statut |
 |---|---|---|
 | [0001](0001-monorepo-pnpm-turborepo.md) | Monorepo pnpm + Turborepo | Accepté |

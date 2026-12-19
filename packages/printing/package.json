@@ -1,0 +1,22 @@
+{
+  "name": "@cx/printing",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mise en page des tickets 80 mm, indépendante du matériel.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@cx/contracts": "workspace:*",
+    "@cx/domain": "workspace:*"
+  },
+  "devDependencies": {
+    "@cx/config": "workspace:*"
+  }
+}

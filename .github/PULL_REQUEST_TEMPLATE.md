@@ -6,9 +6,12 @@
 
 <!-- Le besoin ou le problème. Lien vers l'issue s'il y en a une. -->
 
-## Documents concernés
+## Impact sur la documentation
 
-<!-- Quels documents de docs/ s'appliquent ? Ont-ils été mis à jour ? ADR ajouté ? -->
+<!-- Cocher ce qui s'applique. « Aucun impact » exige une explication. -->
+- [ ] Documents mis à jour dans cette PR : <!-- lesquels -->
+- [ ] Changement majeur : ADR accepté par le propriétaire du projet : <!-- lien -->
+- [ ] Aucun impact sur la documentation : <!-- expliquer pourquoi -->
 
 ## Comment tester
 

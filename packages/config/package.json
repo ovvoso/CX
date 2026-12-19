@@ -1,0 +1,10 @@
+{
+  "name": "@cx/config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Configurations partagées (TypeScript) pour tout le monorepo.",
+  "license": "UNLICENSED",
+  "files": [
+    "tsconfig.base.json"
+  ]
+}

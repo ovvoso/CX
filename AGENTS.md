@@ -35,7 +35,21 @@ Ce fichier est le point d'entrée obligatoire. Il s'applique à tout contributeu
 - Toute décision structurante est tracée dans un ADR.
 - En cas de doute : demander, ne pas deviner.
 
-## 5. Carte des documents
+## 5. Documentation vivante
+
+La documentation suit le projet. Elle n'est jamais en retard sur le code, et jamais en avance sur les décisions.
+
+1. **Un changement qui touche un sujet documenté met à jour le document dans la même PR** (base de données, synchro, sécurité, paiements, impression, design, architecture…).
+2. **Un changement majeur se discute avant d'être écrit.** Est majeur : changer de technologie, de structure de données, de règle métier, de sécurité, d'architecture ou d'identité visuelle. Il faut :
+   - proposer la décision au propriétaire du projet (ADR au statut « proposé ») ;
+   - attendre son accord explicite (ADR « accepté ») ;
+   - seulement ensuite, modifier les documents et le code.
+3. **On ne réécrit pas une décision passée** : un nouvel ADR remplace l'ancien, qui est marqué « remplacé par NNNN ».
+4. La CI vérifie qu'une PR qui touche une zone suivie met aussi à jour sa documentation (`scripts/check-docs-impact.ts`). Si la PR n'a vraiment aucun impact, cocher « Aucun impact sur la documentation » dans la description, avec une explication.
+
+Détails du processus : [docs/README.md](docs/README.md#faire-évoluer-la-documentation).
+
+## 6. Carte des documents
 
 | Sujet | Document |
 |---|---|

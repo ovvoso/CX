@@ -1,0 +1,19 @@
+{
+  "name": "@cx/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Site, back-office et super-admin (Next.js).",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@cx/contracts": "workspace:*",
+    "@cx/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@cx/config": "workspace:*"
+  }
+}

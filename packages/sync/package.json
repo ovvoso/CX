@@ -1,0 +1,22 @@
+{
+  "name": "@cx/sync",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Client de synchronisation de la caisse : file de mutations, envoi, réception, reprise.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@cx/contracts": "workspace:*",
+    "@cx/db-local": "workspace:*"
+  },
+  "devDependencies": {
+    "@cx/config": "workspace:*"
+  }
+}

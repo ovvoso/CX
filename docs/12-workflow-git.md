@@ -33,6 +33,10 @@ git config core.hooksPath .githooks
 - CI verte + relecture par le propriétaire de la zone (`CODEOWNERS`).
 - Fusion en **squash** ; le titre de la PR devient le message du commit (format Conventional Commits).
 
+## Documentation dans les PR
+
+Toute PR remplit la section « Impact sur la documentation » du modèle. La CI refuse une PR qui modifie une zone suivie sans mettre à jour son document, sauf justification. Un changement majeur exige un ADR accepté avant la PR (voir [AGENTS.md § 5](../AGENTS.md)).
+
 ## Versions
 
 - SemVer pour la caisse et l'API (`MAJEUR.MINEUR.CORRECTIF`).

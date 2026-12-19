@@ -21,8 +21,28 @@ Ces documents sont **la source de vérité** du projet. Le code doit s'y conform
 15. [Glossaire](glossaire.md)
 16. [Décisions d'architecture (ADR)](adr/README.md)
 
-## Faire évoluer un document
+## Faire évoluer la documentation
 
+La documentation est **vivante** : elle évolue avec le projet, mais **uniquement à partir de décisions discutées et validées**.
+
+```mermaid
+flowchart TD
+  B["Besoin de changement"] --> Q{"Changement majeur ?<br/>techno, données, règle métier,<br/>sécurité, architecture, identité"}
+  Q -- Non --> PR["PR : code + documents concernés<br/>mis à jour ensemble"]
+  Q -- Oui --> ADR["ADR « proposé »<br/>contexte, options, recommandation"]
+  ADR --> D{"Discussion avec<br/>le propriétaire du projet"}
+  D -- Refusé --> X["ADR « rejeté »<br/>rien ne change"]
+  D -- Accepté --> ACC["ADR « accepté »"]
+  ACC --> PR
+  PR --> CI{"CI : documentation à jour ?"}
+  CI -- Non --> PR
+  CI -- Oui --> REV["Relecture et fusion"]
+  REV --> R["Date de révision du document mise à jour"]
+```
+
+Règles :
 - Une modification de document passe par une PR, comme du code.
-- Un changement de décision technique s'accompagne d'un nouvel ADR (on ne réécrit pas l'histoire d'un ADR accepté : on le marque « remplacé par »).
+- Un document n'anticipe jamais une décision non validée : on n'écrit pas « on utilisera X » tant que X n'est pas accepté.
+- On ne réécrit pas l'histoire d'un ADR accepté : on crée un nouvel ADR et on marque l'ancien « remplacé par NNNN ».
 - Chaque document indique sa date de dernière révision en bas de page.
+- La CI (`scripts/check-docs-impact.ts`) signale toute PR qui modifie une zone suivie sans mettre à jour son document.
