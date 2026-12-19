@@ -16,7 +16,7 @@ const STEPS = [
     icon: Users,
     title: "Ajouter le personnel",
     text: "Un PIN par employé pour la caisse.",
-    href: null,
+    href: "/personnel",
   },
   {
     icon: MonitorSmartphone,

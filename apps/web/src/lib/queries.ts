@@ -3,6 +3,7 @@
 import {
   type CreateCategoryInput,
   type CreateProductInput,
+  type CreateStaffInput,
   categorySchema,
   type Device,
   type DeviceRegistration,
@@ -12,8 +13,10 @@ import {
   menuSchema,
   myRestaurantSchema,
   type RegisterDeviceInput,
+  staffMemberSchema,
   type UpdateCategoryInput,
   type UpdateProductInput,
+  type UpdateStaffInput,
 } from "@cx/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
@@ -117,4 +120,46 @@ export const useUpdateProduct = (restaurantId: string) =>
 export const useDeleteProduct = (restaurantId: string) =>
   useMenuMutation(restaurantId, (base, id: string) =>
     apiRequest(`${base}/products/${id}`, z.undefined(), { method: "DELETE" }),
+  );
+
+/* ---------- Personnel ---------- */
+
+export const staffKey = (restaurantId: string) => ["restaurants", restaurantId, "staff"] as const;
+
+export function useStaff(restaurantId: string) {
+  return useQuery({
+    queryKey: staffKey(restaurantId),
+    queryFn: () => apiRequest(`/v1/restaurants/${restaurantId}/staff`, z.array(staffMemberSchema)),
+  });
+}
+
+function useStaffMutation<TInput, TOutput>(
+  restaurantId: string,
+  request: (base: string, input: TInput) => Promise<TOutput>,
+) {
+  const client = useQueryClient();
+  return useMutation<TOutput, Error, TInput>({
+    mutationFn: (input) => request(`/v1/restaurants/${restaurantId}/staff`, input),
+    onSuccess: () => client.invalidateQueries({ queryKey: staffKey(restaurantId) }),
+  });
+}
+
+export const useCreateStaff = (restaurantId: string) =>
+  useStaffMutation(restaurantId, (base, input: CreateStaffInput) =>
+    apiRequest(base, staffMemberSchema, { method: "POST", body: input }),
+  );
+
+export const useUpdateStaff = (restaurantId: string) =>
+  useStaffMutation(restaurantId, (base, { id, ...input }: UpdateStaffInput & { id: string }) =>
+    apiRequest(`${base}/${id}`, staffMemberSchema, { method: "PATCH", body: input }),
+  );
+
+export const useResetPin = (restaurantId: string) =>
+  useStaffMutation(restaurantId, (base, { id, pin }: { id: string; pin: string }) =>
+    apiRequest(`${base}/${id}/pin`, z.undefined(), { method: "POST", body: { pin } }),
+  );
+
+export const useDeleteStaff = (restaurantId: string) =>
+  useStaffMutation(restaurantId, (base, id: string) =>
+    apiRequest(`${base}/${id}`, z.undefined(), { method: "DELETE" }),
   );
