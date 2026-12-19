@@ -3,8 +3,10 @@
  * la validation, les types TypeScript et (plus tard) le contrat OpenAPI.
  */
 export * from "./cash-session.ts";
+export * from "./device.ts";
 export * from "./ids.ts";
 export * from "./menu.ts";
 export * from "./money.ts";
 export * from "./order.ts";
 export * from "./payment.ts";
+export * from "./restaurant.ts";

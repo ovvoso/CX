@@ -126,6 +126,11 @@ Vitest (unitaires et intégration), Playwright (parcours web et caisse), Testcon
 | @vitest/coverage-v8 | 5.1.2 (étape 1) |
 | Drizzle ORM / drizzle-kit | 0.45.4 / 0.31.11 (étape 2) |
 | postgres (pilote) | 4.3.0 (étape 2) |
+| Hono / @hono/zod-openapi / @hono/node-server | 5.0.3 / 1.6.4 / 2.1.13 (étape 2) |
+| Better Auth | 1.7.31 (étape 2) |
+| @node-rs/argon2 | 2.2.2 (étape 2) |
+| pino | 10.4.0 (étape 2) |
+| uuid (v7) | 14.0.3 (étape 2) |
 | PostgreSQL (CI) | 18 |
 
 Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont figées à l'étape où elles sont ajoutées, et ce tableau est complété dans la même PR.
@@ -141,10 +146,12 @@ Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont fig�
 | `pnpm arch` | Vérifie les règles de dépendance entre paquets |
 | `pnpm test` | Lance les tests |
 | `pnpm check` | Tout ce qui précède, comme la CI |
+| `pnpm --filter @cx/api dev` | Lance l'API en local (lit `apps/api/.env`) |
+| `pnpm --filter @cx/api restaurant:create "<nom>" <e-mail>` | Crée un restaurant pour un compte déjà inscrit |
 
 ## Interdits sans ADR
 
 ORM ou framework HTTP supplémentaire, autre bibliothèque d'état, CSS-in-JS, GraphQL, microservices, Redis, file de messages externe, base NoSQL.
 
 ---
-_Dernière révision : 19/12/2026 (étape 0 : versions figées)_
+_Dernière révision : 19/12/2026 (étape 2b : API, authentification)_

@@ -32,6 +32,16 @@ sequenceDiagram
   P->>A: chaque envoi porte jeton d'appareil + id employé
 ```
 
+### Mise en œuvre (API, étape 2)
+
+- **Comptes du back-office** : Better Auth, e-mail + mot de passe (10 à 128 caractères), haché en **Argon2id** (`@node-rs/argon2`, 19 Mio, 2 passes). Routes sous `/api/auth/*`. Télémétrie de Better Auth désactivée.
+- **Rattachement aux restaurants** : table `restaurant_members` (rôle `owner` ou `manager`). Chaque route d'un restaurant (`/v1/restaurants/{restaurantId}/…`) vérifie l'appartenance et le rôle avant tout accès ; sinon 401 ou 403.
+- **Tables hors RLS** : `auth_users`, `auth_sessions`, `auth_accounts`, `auth_verifications` et `restaurant_members`. On les lit *avant* de connaître le restaurant ; seul le module d'authentification de l'API y accède. Toutes les autres tables restent sous RLS.
+- **Création d'un restaurant** : pas de route publique. Le script `pnpm --filter @cx/api restaurant:create "<nom>" <e-mail>` crée le restaurant et en fait propriétaire un compte déjà inscrit (en attendant le super-admin).
+- **Jeton d'appareil** : `cxd.<restaurantId>.<deviceId>.<secret>`, secret de 256 bits aléatoires. Il n'est montré **qu'une fois**, à l'enregistrement ; la base ne garde que son SHA-256, comparé en temps constant. Le restaurant et l'appareil lisibles dans le jeton servent seulement à retrouver la caisse sous RLS : un jeton présenté avec un autre restaurant est refusé.
+- **Révocation** : `POST /v1/restaurants/{restaurantId}/devices/{deviceId}/revoke`. Le jeton est refusé dès la requête suivante (`401 DEVICE_REVOKED`).
+- **Audit** : `restaurant.created`, `device.registered`, `device.revoked`. `audit_logs.actor_id` est un texte, car les identifiants de comptes Better Auth ne sont pas des UUID.
+
 ### Défense en profondeur
 
 ```mermaid
@@ -69,10 +79,10 @@ Enregistré pour : connexion, changement d'utilisateur, annulation, remboursemen
 ## API
 
 - HTTPS uniquement (TLS 1.2+), HSTS.
-- Validation Zod de toutes les entrées ; rejet des champs inconnus.
+- Validation Zod de toutes les entrées ; rejet des champs inconnus. Une entrée invalide renvoie `400 VALIDATION_ERROR` avec la liste des champs en cause.
 - Limitation de débit sur la connexion et les PIN.
-- En-têtes de sécurité (CSP, X-Content-Type-Options, Referrer-Policy).
-- CORS limité aux domaines CX.
+- En-têtes de sécurité (CSP, X-Content-Type-Options, Referrer-Policy), posés par `secureHeaders` de Hono.
+- CORS limité aux origines listées dans `CORS_ORIGINS`, cookies autorisés uniquement pour elles.
 - Requêtes SQL uniquement via Drizzle (requêtes paramétrées).
 - Messages d'erreur sans détail technique côté client.
 
@@ -94,6 +104,7 @@ Enregistré pour : connexion, changement d'utilisateur, annulation, remboursemen
 
 - Dépendances verrouillées, mises à jour par PR (Dependabot ou Renovate).
 - Les scripts d'installation des dépendances sont bloqués par défaut ; seuls les paquets listés dans `allowBuilds` (`pnpm-workspace.yaml`) peuvent en exécuter (aujourd'hui : `esbuild`). Ajouter un paquet à cette liste se justifie dans la PR.
+- pnpm refuse par défaut une version publiée depuis moins de quelques jours (`minimumReleaseAge`). Une exception, listée dans `minimumReleaseAgeExclude` avec sa version exacte, se justifie dans la PR (aujourd'hui : `better-auth` 1.7.31 et ses sous-paquets, version retenue à l'étape 2 et publiée trop récemment pour la règle par défaut ; l'exception tombe d'elle-même une fois le délai passé).
 - Audit des vulnérabilités en CI ; une vulnérabilité critique bloque la fusion.
 - Branche `main` protégée : PR, revue et CI verte obligatoires.
 

@@ -18,6 +18,7 @@ Ailleurs : tester ce qui a de la logique, pas les composants purement visuels.
 - `packages/db` se teste sur un **vrai PostgreSQL** : la variable `DATABASE_URL` doit pointer vers une base **jetable** (elle est vidée à chaque lancement).
 - Le rôle utilisé ne doit **pas** être superutilisateur ni `BYPASSRLS`, sinon la RLS ne s'applique pas et les tests d'isolation n'ont pas de sens. La CI crée ce rôle (`cx_owner`) dans un service PostgreSQL 18.
 - En local : `DATABASE_URL=postgres://cx_owner:cx@localhost:5432/cx_test pnpm test`.
+- `apps/api` se teste de bout en bout (requêtes HTTP sur l'application assemblée, vraie base) dans une base **à part**, `<nom>_api` (ex. `cx_test_api`), pour ne pas se mêler aux tests de `packages/db` que Turborepo lance en parallèle. Créez-la une fois : `create database cx_test_api owner cx_owner` (la CI le fait).
 
 ## Règles
 

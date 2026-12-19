@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   amountSchema,
   cartItemInputSchema,
+  deviceRegistrationSchema,
   discountSchema,
   paymentInputSchema,
   productOptionSchema,
+  registerDeviceInputSchema,
 } from "./index.ts";
 
 const id = "00000000-0000-7000-8000-000000000001";
@@ -78,5 +80,37 @@ describe("paymentInputSchema", () => {
 
   it("refuse un moyen de paiement inconnu", () => {
     expect(paymentInputSchema.safeParse({ method: "wave", amount: 1_000 }).success).toBe(false);
+  });
+});
+
+describe("registerDeviceInputSchema", () => {
+  it("nettoie le nom et refuse une plateforme inconnue", () => {
+    expect(registerDeviceInputSchema.parse({ name: "  Caisse 1 ", platform: "android" })).toEqual({
+      name: "Caisse 1",
+      platform: "android",
+    });
+    expect(registerDeviceInputSchema.safeParse({ name: "Caisse", platform: "ios" }).success).toBe(
+      false,
+    );
+    expect(registerDeviceInputSchema.safeParse({ name: "   ", platform: "web" }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("deviceRegistrationSchema", () => {
+  it("borne le code de caisse entre 1 et 99", () => {
+    const device = {
+      id,
+      name: "Caisse 1",
+      platform: "windows",
+      code: 100,
+      revokedAt: null,
+      createdAt: "2026-12-19T10:00:00.000Z",
+    };
+    expect(deviceRegistrationSchema.safeParse({ device, token: "t" }).success).toBe(false);
+    expect(
+      deviceRegistrationSchema.safeParse({ device: { ...device, code: 1 }, token: "t" }).success,
+    ).toBe(true);
   });
 });
