@@ -95,6 +95,10 @@ Disposition PC : catégories en haut, produits au centre, panier fixe à droite.
 |---|---|
 | ![Accueil](assets/back-office/accueil.png) | ![Code d'activation](assets/back-office/caisses-code.png) |
 
+| Menu : catégories et produits | Produit et ses options |
+|---|---|
+| ![Menu](assets/back-office/menu.png) | ![Édition d'un produit](assets/back-office/menu-produit.png) |
+
 ## Mise en œuvre
 
 - Jetons définis une seule fois dans `packages/ui/src/theme.css` (bloc `@theme` de Tailwind v4) : `bg-brand`, `text-ink-muted`, `border-border`, `font-display`… Ajout de `brand-soft` (`#FFF7ED`), fond très clair de l'élément actif dans la navigation.

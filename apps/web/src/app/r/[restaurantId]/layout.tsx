@@ -11,7 +11,7 @@ import { useCurrentRestaurant } from "../../../lib/restaurant.ts";
 
 const NAV = [
   { href: "", label: "Accueil", icon: Home, ready: true },
-  { href: "/menu", label: "Menu", icon: UtensilsCrossed, ready: false },
+  { href: "/menu", label: "Menu", icon: UtensilsCrossed, ready: true },
   { href: "/personnel", label: "Personnel", icon: Users, ready: false },
   { href: "/caisses", label: "Caisses", icon: MonitorSmartphone, ready: true },
 ] as const;

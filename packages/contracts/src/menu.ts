@@ -22,10 +22,10 @@ export const productOptionSchema = z
     choices: z.array(optionChoiceSchema).min(1),
   })
   .refine((option) => option.minChoices <= option.maxChoices, {
-    message: "minChoices doit être inférieur ou égal à maxChoices",
+    message: "Le minimum de choix ne peut pas dépasser le maximum",
   })
   .refine((option) => option.maxChoices <= option.choices.length, {
-    message: "maxChoices ne peut pas dépasser le nombre de choix",
+    message: "Le maximum de choix ne peut pas dépasser le nombre de choix proposés",
   });
 
 /** Un produit tel que la caisse le connaît (photo gérée ailleurs). */
@@ -81,10 +81,10 @@ export const optionInputSchema = z
       .max(20),
   })
   .refine((option) => option.minChoices <= option.maxChoices, {
-    message: "minChoices doit être inférieur ou égal à maxChoices",
+    message: "Le minimum de choix ne peut pas dépasser le maximum",
   })
   .refine((option) => option.maxChoices <= option.choices.length, {
-    message: "maxChoices ne peut pas dépasser le nombre de choix",
+    message: "Le maximum de choix ne peut pas dépasser le nombre de choix proposés",
   });
 
 export const createProductInputSchema = z.strictObject({
