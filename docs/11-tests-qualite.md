@@ -29,6 +29,7 @@ Ailleurs : tester ce qui a de la logique, pas les composants purement visuels.
 6. Build de toutes les apps.
 7. Audit des dépendances et recherche de secrets.
 8. Vérification des messages de commit (format, aucune attribution d'outil).
+9. Documentation à jour pour les zones modifiées (`scripts/check-docs-impact.ts`).
 
 Une PR ne se fusionne que si tout est vert.
 
@@ -39,7 +40,7 @@ Une PR ne se fusionne que si tout est vert.
 
 ## Définition de « terminé »
 
-Code conforme aux docs, tests écrits et verts, documentation mise à jour si besoin, PR relue et fusionnée.
+Code conforme aux docs, tests écrits et verts, documentation mise à jour dans la même PR, PR relue et fusionnée.
 
 ---
 _Dernière révision : 19/12/2026_

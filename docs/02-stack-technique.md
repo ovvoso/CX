@@ -111,9 +111,35 @@ Vitest (unitaires et intégration), Playwright (parcours web et caisse), Testcon
 - CI/CD : GitHub Actions.
 - Le choix final fera l'objet d'un ADR.
 
+## Versions figées (étape 0, 19/12/2026)
+
+| Outil | Version |
+|---|---|
+| Node.js | 26 (LTS), via `.nvmrc` |
+| pnpm | 12.30.1 (`packageManager`) |
+| TypeScript | 7.1.2 |
+| Turborepo | 2.11.17 |
+| Biome | 2.6.11 |
+| Vitest | 5.1.2 |
+| dependency-cruiser | 18.9.1 |
+
+Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont figées à l'étape où elles sont ajoutées, et ce tableau est complété dans la même PR.
+
+## Commandes
+
+| Commande | Rôle |
+|---|---|
+| `pnpm install` | Installe tout et active le hook de commit |
+| `pnpm lint` | Lint + formatage (Biome) |
+| `pnpm format` | Corrige le formatage |
+| `pnpm typecheck` | Vérifie les types de tous les paquets |
+| `pnpm arch` | Vérifie les règles de dépendance entre paquets |
+| `pnpm test` | Lance les tests |
+| `pnpm check` | Tout ce qui précède, comme la CI |
+
 ## Interdits sans ADR
 
 ORM ou framework HTTP supplémentaire, autre bibliothèque d'état, CSS-in-JS, GraphQL, microservices, Redis, file de messages externe, base NoSQL.
 
 ---
-_Dernière révision : 19/12/2026_
+_Dernière révision : 19/12/2026 (étape 0 : versions figées)_
