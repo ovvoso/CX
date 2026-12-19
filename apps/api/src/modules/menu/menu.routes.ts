@@ -4,10 +4,13 @@ import {
   createProductInputSchema,
   menuProductSchema,
   menuSchema,
+  PHOTO_MAX_BYTES,
+  PHOTO_TYPES,
   updateCategoryInputSchema,
   updateProductInputSchema,
 } from "@cx/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
+import { bodyLimit } from "hono/body-limit";
 import { requireDevice, requireMember } from "../../auth/middleware.ts";
 import type { AppDeps, AppEnv } from "../../env.ts";
 import { actorOf } from "../../lib/actor.ts";
@@ -27,6 +30,7 @@ import {
   updateCategory,
   updateProduct,
 } from "./menu.service.ts";
+import { photoTooLarge, removeProductPhoto, setProductPhoto } from "./product-photo.service.ts";
 
 const security = [{ cookieAuth: [] }];
 const tags = ["Menu"];
@@ -50,7 +54,10 @@ export function menuRoutes(deps: AppDeps) {
       responses: { 200: jsonContent(menuSchema, "Menu"), ...errorResponses },
     }),
     async (c) =>
-      c.json(await getMenu(deps.db, c.req.valid("param").restaurantId, "back-office"), 200),
+      c.json(
+        await getMenu(deps.db, deps.photos, c.req.valid("param").restaurantId, "back-office"),
+        200,
+      ),
   );
 
   app.openapi(
@@ -113,7 +120,8 @@ export function menuRoutes(deps: AppDeps) {
       request: { params: restaurantParams, body: body(createProductInputSchema) },
       responses: { 201: jsonContent(menuProductSchema, "Produit créé"), ...errorResponses },
     }),
-    async (c) => c.json(await createProduct(deps.db, actorOf(c), c.req.valid("json")), 201),
+    async (c) =>
+      c.json(await createProduct(deps.db, deps.photos, actorOf(c), c.req.valid("json")), 201),
   );
 
   app.openapi(
@@ -129,7 +137,13 @@ export function menuRoutes(deps: AppDeps) {
     }),
     async (c) =>
       c.json(
-        await updateProduct(deps.db, actorOf(c), c.req.valid("param").id, c.req.valid("json")),
+        await updateProduct(
+          deps.db,
+          deps.photos,
+          actorOf(c),
+          c.req.valid("param").id,
+          c.req.valid("json"),
+        ),
         200,
       ),
   );
@@ -151,6 +165,65 @@ export function menuRoutes(deps: AppDeps) {
     },
   );
 
+  const binary = { schema: z.string().openapi({ type: "string", format: "binary" }) };
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: `${base}/products/{id}/photo`,
+      tags,
+      security,
+      summary: "Poser ou remplacer la photo d'un produit (JPEG, PNG ou WebP, 2 Mo au plus)",
+      description:
+        "Le corps est le fichier lui-même. Réponses : 413 si trop lourd, 415 si le format n'est pas reconnu, 503 si le stockage n'est pas configuré.",
+      middleware: [
+        managers,
+        bodyLimit({
+          maxSize: PHOTO_MAX_BYTES,
+          onError: () => {
+            throw photoTooLarge();
+          },
+        }),
+      ] as const,
+      request: {
+        params: withId,
+        body: {
+          required: true,
+          content: Object.fromEntries(PHOTO_TYPES.map((type) => [type, binary])),
+        },
+      },
+      responses: { 200: jsonContent(menuProductSchema, "Produit et sa photo"), ...errorResponses },
+    }),
+    async (c) => {
+      const bytes = new Uint8Array(await c.req.arrayBuffer());
+      const product = await setProductPhoto(
+        deps.db,
+        deps.photos,
+        actorOf(c),
+        c.req.valid("param").id,
+        bytes,
+      );
+      return c.json(product, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: `${base}/products/{id}/photo`,
+      tags,
+      security,
+      summary: "Retirer la photo d'un produit",
+      middleware: [managers] as const,
+      request: { params: withId },
+      responses: { 200: jsonContent(menuProductSchema, "Produit sans photo"), ...errorResponses },
+    }),
+    async (c) =>
+      c.json(
+        await removeProductPhoto(deps.db, deps.photos, actorOf(c), c.req.valid("param").id),
+        200,
+      ),
+  );
+
   app.openapi(
     createRoute({
       method: "get",
@@ -161,7 +234,8 @@ export function menuRoutes(deps: AppDeps) {
       middleware: [requireDevice(deps.db)] as const,
       responses: { 200: jsonContent(menuSchema, "Menu"), 401: errorResponses[401] },
     }),
-    async (c) => c.json(await getMenu(deps.db, c.get("device").restaurantId, "pos"), 200),
+    async (c) =>
+      c.json(await getMenu(deps.db, deps.photos, c.get("device").restaurantId, "pos"), 200),
   );
 
   return app;

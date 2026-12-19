@@ -31,8 +31,7 @@ export async function apiRequest<T extends z.ZodType>(
     response = await fetch(path, {
       method: init.method ?? "GET",
       credentials: "same-origin",
-      headers: init.body === undefined ? {} : { "content-type": "application/json" },
-      ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+      ...encodeBody(init.body),
     });
   } catch {
     throw new ApiClientError(0, "NETWORK_ERROR", FALLBACK);
@@ -45,6 +44,17 @@ export async function apiRequest<T extends z.ZodType>(
     throw toError(response.status, payload);
   }
   return schema.parse(payload);
+}
+
+/** JSON par défaut ; un fichier (Blob) part tel quel, avec son type. */
+function encodeBody(body: unknown): RequestInit {
+  if (body === undefined) {
+    return {};
+  }
+  if (body instanceof Blob) {
+    return { headers: { "content-type": body.type }, body };
+  }
+  return { headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
 }
 
 function toError(status: number, payload: unknown): ApiClientError {

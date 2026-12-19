@@ -5,6 +5,7 @@ import postgres from "postgres";
 import { type App, createApp } from "./app.ts";
 import { createAuth } from "./auth/better-auth.ts";
 import { loadConfig } from "./config.ts";
+import { createMemoryStorage } from "./lib/photo-storage.test-utils.ts";
 import { createRestaurantWithOwner } from "./modules/restaurants/restaurants.service.ts";
 
 /**
@@ -37,6 +38,7 @@ export interface TestContext {
   readonly app: App;
   readonly db: Database;
   readonly close: () => Promise<void>;
+  readonly photos: ReturnType<typeof createMemoryStorage>;
 }
 
 export async function setupTestApp(): Promise<TestContext> {
@@ -53,8 +55,14 @@ export async function setupTestApp(): Promise<TestContext> {
     PUBLIC_URL: "http://localhost:3000",
     CORS_ORIGINS: ORIGIN,
   });
-  const app = createApp({ db, auth: createAuth(db, config), corsOrigins: config.CORS_ORIGINS });
-  return { app, db, close };
+  const photos = createMemoryStorage();
+  const app = createApp({
+    db,
+    auth: createAuth(db, config),
+    corsOrigins: config.CORS_ORIGINS,
+    photos,
+  });
+  return { app, db, close, photos };
 }
 
 /** Inscrit un compte et renvoie le cookie de session à rejouer. */

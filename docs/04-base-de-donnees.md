@@ -80,7 +80,7 @@ erDiagram
     uuid category_id FK
     text name
     bigint price
-    text image_url
+    text image_key
     boolean is_available
   }
   PRODUCT_OPTIONS {
@@ -195,7 +195,7 @@ stateDiagram-v2
 - **devices** : poste de caisse autorisé (nom, plateforme, date d'enregistrement, révoqué ou non).
 - **staff_members** : nom, rôle (`owner`, `manager`, `cashier`), code PIN haché, actif.
 - **categories** : nom, ordre d'affichage, couleur, actif.
-- **products** : catégorie, nom, prix (`bigint`), photo, disponible, ordre.
+- **products** : catégorie, nom, prix (`bigint`), photo (`image_key` : clé dans le stockage S3, jamais une adresse, ADR 0009), disponible, ordre.
 - **product_options** / **option_choices** : ex. « Taille » → « Grand (+5 000) ».
 - **orders** : numéro lisible, type (`dine_in`, `takeaway`, `counter`), statut (`open`, `paid`, `cancelled`), totaux figés, `device_id`, `staff_member_id`, `cash_session_id`.
 - **order_lines** : produit, **nom et prix copiés au moment de la vente** (le menu peut changer après), quantité, total de ligne.

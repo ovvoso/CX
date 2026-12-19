@@ -114,6 +114,14 @@ function ProductRow({
     <li>
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
+          {product.imageUrl === null ? null : (
+            // biome-ignore lint/performance/noImgElement: image déjà réduite, servie par le stockage
+            <img
+              src={product.imageUrl}
+              alt=""
+              className="h-12 w-12 rounded-[var(--radius-field)] object-cover"
+            />
+          )}
           <span className="flex-1">
             <span className="block font-semibold">{product.name}</span>
             <span className="font-semibold tabular-nums text-brand">

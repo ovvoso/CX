@@ -99,8 +99,17 @@ export const createProductInputSchema = z.strictObject({
 /** Mise à jour partielle. `options`, s'il est fourni, remplace toutes les options du produit. */
 export const updateProductInputSchema = createProductInputSchema.partial().strict();
 
-/** Produit tel que le back-office le gère (avec son ordre d'affichage). */
-export const menuProductSchema = productSchema.extend({ sortOrder: z.number().int() });
+/** Produit tel que le back-office le gère (avec son ordre d'affichage et sa photo). */
+export const menuProductSchema = productSchema.extend({
+  sortOrder: z.number().int(),
+  /** Adresse publique de la photo, ou `null` s'il n'y en a pas (ADR 0009). */
+  imageUrl: z.string().nullable(),
+});
+
+/** Photos acceptées : formats d'image courants, 2 Mo au plus (le back-office les réduit avant). */
+export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const PHOTO_MAX_BYTES = 2_000_000;
+export type PhotoType = (typeof PHOTO_TYPES)[number];
 
 /** Menu complet : catégories et produits, triés par ordre d'affichage. */
 export const menuSchema = z.object({

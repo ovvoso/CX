@@ -96,7 +96,7 @@ flowchart TB
 |---|---|
 | Base principale | PostgreSQL (version stable courante), avec Row-Level Security |
 | Base locale caisse | SQLite (via le plugin SQL de Tauri ; stockage navigateur en mode PWA) |
-| Fichiers (photos produits) | Stockage objet compatible S3 |
+| Fichiers (photos produits) | Stockage objet compatible S3, fournisseur choisi au déploiement ([ADR 0009](adr/0009-photos-stockage-compatible-s3.md)) |
 | Cache | **Aucun au MVP.** Redis seulement si un besoin est mesuré (ADR requis) |
 | Recherche | **Aucune au MVP.** PostgreSQL suffit |
 
@@ -138,6 +138,7 @@ Vitest (unitaires et intégration), Playwright (parcours web et caisse), Testcon
 | Lucide (lucide-react) | 1.94.0 (étape 3) |
 | class-variance-authority / clsx / tailwind-merge | 0.7.1 / 2.1.1 / 3.7.3 (étape 3, base des composants shadcn/ui) |
 | Fontsource Inter / Space Grotesk | 5.3.2 / 5.3.1 (étape 3, polices embarquées) |
+| aws4fetch | 1.0.20 (étape 3, signature des requêtes S3, ADR 0009) |
 | PostgreSQL (CI) | 18 |
 
 Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont figées à l'étape où elles sont ajoutées, et ce tableau est complété dans la même PR.

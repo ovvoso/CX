@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { S3Settings } from "./lib/photo-storage.ts";
 
 /** Configuration lue depuis l'environnement (jamais de secret dans le code, docs/06). */
 const configSchema = z.object({
@@ -16,9 +17,50 @@ const configSchema = z.object({
         .map((origin) => origin.trim())
         .filter((origin) => origin !== ""),
     ),
+  // Stockage des photos (compatible S3, ADR 0009). Tout ou rien : sans S3_BUCKET, l'envoi de
+  // photos est désactivé et le reste de l'API fonctionne.
+  S3_ENDPOINT: z.url().optional(),
+  S3_REGION: z.string().min(1).default("auto"),
+  S3_BUCKET: z.string().min(1).optional(),
+  S3_ACCESS_KEY_ID: z.string().min(1).optional(),
+  S3_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  S3_PUBLIC_URL: z.url().optional(),
 });
 
 export type Config = z.infer<typeof configSchema>;
+
+const S3_KEYS = [
+  "S3_ENDPOINT",
+  "S3_BUCKET",
+  "S3_ACCESS_KEY_ID",
+  "S3_SECRET_ACCESS_KEY",
+  "S3_PUBLIC_URL",
+] as const;
+
+/** Réglages S3 complets, ou `null` si le stockage des photos n'est pas configuré. */
+export function s3Settings(config: Config): S3Settings | null {
+  const missing = S3_KEYS.filter((key) => config[key] === undefined);
+  if (missing.length === S3_KEYS.length) {
+    return null;
+  }
+  if (
+    config.S3_ENDPOINT === undefined ||
+    config.S3_BUCKET === undefined ||
+    config.S3_ACCESS_KEY_ID === undefined ||
+    config.S3_SECRET_ACCESS_KEY === undefined ||
+    config.S3_PUBLIC_URL === undefined
+  ) {
+    throw new Error(`Configuration invalide : il manque ${missing.join(", ")}`);
+  }
+  return {
+    endpoint: config.S3_ENDPOINT,
+    region: config.S3_REGION,
+    bucket: config.S3_BUCKET,
+    accessKeyId: config.S3_ACCESS_KEY_ID,
+    secretAccessKey: config.S3_SECRET_ACCESS_KEY,
+    publicUrl: config.S3_PUBLIC_URL,
+  };
+}
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const result = configSchema.safeParse(env);

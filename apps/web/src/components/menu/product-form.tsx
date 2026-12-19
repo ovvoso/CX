@@ -18,6 +18,7 @@ import {
 } from "react-hook-form";
 import { errorMessage } from "../../lib/api.ts";
 import { useSaveProduct } from "../../lib/queries.ts";
+import { ProductPhoto } from "./product-photo.tsx";
 
 interface Props {
   readonly restaurantId: string;
@@ -117,6 +118,14 @@ export function ProductForm({ restaurantId, categories, categoryId, product, onC
             Disponible à la caisse
           </label>
         </div>
+
+        {product === null ? (
+          <p className="text-sm text-ink-muted">
+            La photo s'ajoute une fois le produit enregistré.
+          </p>
+        ) : (
+          <ProductPhoto restaurantId={restaurantId} product={product} />
+        )}
 
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-2 font-display text-lg font-semibold">Options</legend>

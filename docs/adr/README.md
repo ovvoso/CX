@@ -16,3 +16,4 @@ Statuts : **proposé** (en discussion) → **accepté** (validé par le proprié
 | [0006](0006-synchro-outbox-idempotente.md) | Synchronisation par file de mutations idempotentes | Accepté |
 | [0007](0007-pas-de-redis-au-mvp.md) | Pas de Redis au MVP | Accepté |
 | [0008](0008-better-auth-et-pin.md) | Better Auth + PIN sur la caisse | Accepté |
+| [0009](0009-photos-stockage-compatible-s3.md) | Photos des produits : stockage compatible S3, fournisseur choisi au déploiement | Accepté |
