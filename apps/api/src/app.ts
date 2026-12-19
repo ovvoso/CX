@@ -5,7 +5,9 @@ import { loadSession } from "./auth/middleware.ts";
 import type { AppDeps, AppEnv } from "./env.ts";
 import { ApiError, handleError } from "./lib/errors.ts";
 import { deviceRoutes } from "./modules/devices/devices.routes.ts";
+import { menuRoutes } from "./modules/menu/menu.routes.ts";
 import { restaurantRoutes } from "./modules/restaurants/restaurants.routes.ts";
+import { staffRoutes } from "./modules/staff/staff.routes.ts";
 
 /** Assemble l'API. Les dépendances sont injectées pour que les tests utilisent une vraie base jetable. */
 export function createApp(deps: AppDeps) {
@@ -31,6 +33,8 @@ export function createApp(deps: AppDeps) {
   app.use("/v1/*", loadSession(deps.auth));
   app.route("/v1", restaurantRoutes(deps));
   app.route("/v1", deviceRoutes(deps));
+  app.route("/v1", menuRoutes(deps));
+  app.route("/v1", staffRoutes(deps));
 
   app.openAPIRegistry.registerComponent("securitySchemes", "cookieAuth", {
     type: "apiKey",

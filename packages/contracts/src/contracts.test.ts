@@ -4,9 +4,12 @@ import {
   cartItemInputSchema,
   deviceRegistrationSchema,
   discountSchema,
+  optionInputSchema,
   paymentInputSchema,
+  pinSchema,
   productOptionSchema,
   registerDeviceInputSchema,
+  updateCategoryInputSchema,
 } from "./index.ts";
 
 const id = "00000000-0000-7000-8000-000000000001";
@@ -112,5 +115,50 @@ describe("deviceRegistrationSchema", () => {
     expect(
       deviceRegistrationSchema.safeParse({ device: { ...device, code: 1 }, token: "t" }).success,
     ).toBe(true);
+  });
+});
+
+describe("pinSchema", () => {
+  it.each(["2580", "40917", "731946"])("accepte %s", (pin) => {
+    expect(pinSchema.safeParse(pin).success).toBe(true);
+  });
+
+  it.each(["123", "1234567", "12a4", "0000", "1234", "9876", "456789"])("refuse %s", (pin) => {
+    expect(pinSchema.safeParse(pin).success).toBe(false);
+  });
+});
+
+describe("optionInputSchema", () => {
+  it("refuse plus de choix exigés que de choix proposés", () => {
+    const option = {
+      name: "Taille",
+      minChoices: 1,
+      maxChoices: 2,
+      choices: [{ name: "Normal", priceDelta: 0 }],
+    };
+    expect(optionInputSchema.safeParse(option).success).toBe(false);
+    expect(optionInputSchema.safeParse({ ...option, maxChoices: 1 }).success).toBe(true);
+  });
+
+  it("refuse min > max", () => {
+    const choices = [
+      { name: "A", priceDelta: 0 },
+      { name: "B", priceDelta: 0 },
+    ];
+    expect(
+      optionInputSchema.safeParse({ name: "X", minChoices: 2, maxChoices: 1, choices }).success,
+    ).toBe(false);
+  });
+});
+
+describe("updateCategoryInputSchema", () => {
+  it("refuse les champs inconnus et les couleurs mal formées", () => {
+    expect(updateCategoryInputSchema.safeParse({ name: "Boissons", pirate: true }).success).toBe(
+      false,
+    );
+    expect(updateCategoryInputSchema.safeParse({ color: "rouge" }).success).toBe(false);
+    expect(updateCategoryInputSchema.safeParse({ color: "#C2410C", isActive: false }).success).toBe(
+      true,
+    );
   });
 });

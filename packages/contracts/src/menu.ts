@@ -41,3 +41,78 @@ export const productSchema = z.object({
 export type OptionChoice = z.infer<typeof optionChoiceSchema>;
 export type ProductOption = z.infer<typeof productOptionSchema>;
 export type Product = z.infer<typeof productSchema>;
+
+/* ---------- Gestion du menu (back-office) ---------- */
+
+const colorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Couleur au format #RRGGBB");
+const sortOrderSchema = z.number().int().min(0).max(9_999);
+
+/** Catégorie du menu, ex. « Burgers ». */
+export const categorySchema = z.object({
+  id: idSchema,
+  name: z.string(),
+  color: z.string().nullable(),
+  sortOrder: z.number().int(),
+  isActive: z.boolean(),
+});
+
+export const createCategoryInputSchema = z.strictObject({
+  name: z.string().trim().min(1).max(40),
+  color: colorSchema.nullable().optional(),
+  sortOrder: sortOrderSchema.optional(),
+});
+
+export const updateCategoryInputSchema = createCategoryInputSchema
+  .partial()
+  .extend({ isActive: z.boolean().optional() })
+  .strict();
+
+/** Option saisie par le manager : les identifiants sont créés par le serveur. */
+export const optionInputSchema = z
+  .strictObject({
+    name: z.string().trim().min(1).max(60),
+    minChoices: z.number().int().min(0).max(20),
+    maxChoices: z.number().int().min(1).max(20),
+    choices: z
+      .array(
+        z.strictObject({ name: z.string().trim().min(1).max(60), priceDelta: signedAmountSchema }),
+      )
+      .min(1)
+      .max(20),
+  })
+  .refine((option) => option.minChoices <= option.maxChoices, {
+    message: "minChoices doit être inférieur ou égal à maxChoices",
+  })
+  .refine((option) => option.maxChoices <= option.choices.length, {
+    message: "maxChoices ne peut pas dépasser le nombre de choix",
+  });
+
+export const createProductInputSchema = z.strictObject({
+  categoryId: idSchema,
+  name: z.string().trim().min(1).max(80),
+  price: amountSchema,
+  isAvailable: z.boolean().optional(),
+  sortOrder: sortOrderSchema.optional(),
+  options: z.array(optionInputSchema).max(10).optional(),
+});
+
+/** Mise à jour partielle. `options`, s'il est fourni, remplace toutes les options du produit. */
+export const updateProductInputSchema = createProductInputSchema.partial().strict();
+
+/** Produit tel que le back-office le gère (avec son ordre d'affichage). */
+export const menuProductSchema = productSchema.extend({ sortOrder: z.number().int() });
+
+/** Menu complet : catégories et produits, triés par ordre d'affichage. */
+export const menuSchema = z.object({
+  categories: z.array(categorySchema),
+  products: z.array(menuProductSchema),
+});
+
+export type Category = z.infer<typeof categorySchema>;
+export type CreateCategoryInput = z.infer<typeof createCategoryInputSchema>;
+export type UpdateCategoryInput = z.infer<typeof updateCategoryInputSchema>;
+export type OptionInput = z.infer<typeof optionInputSchema>;
+export type CreateProductInput = z.infer<typeof createProductInputSchema>;
+export type UpdateProductInput = z.infer<typeof updateProductInputSchema>;
+export type MenuProduct = z.infer<typeof menuProductSchema>;
+export type Menu = z.infer<typeof menuSchema>;

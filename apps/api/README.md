@@ -8,7 +8,7 @@ API REST (Hono + OpenAPI) : seule porte d'entrée vers PostgreSQL.
 - **Contrat** : `GET /openapi.json` (OpenAPI 3.1, généré depuis les schémas Zod).
 - **Erreurs** : toujours `{ "error": { "code", "message", "details?" } }`.
 
-## Routes (étape 2b)
+## Routes
 
 | Méthode | Chemin | Accès |
 |---|---|---|
@@ -19,6 +19,16 @@ API REST (Hono + OpenAPI) : seule porte d'entrée vers PostgreSQL.
 | GET | `/v1/restaurants/{restaurantId}/devices` | propriétaire ou manager |
 | POST | `/v1/restaurants/{restaurantId}/devices/{deviceId}/revoke` | propriétaire ou manager |
 | GET | `/v1/device/me` | caisse (`Authorization: Bearer cxd.…`) |
+| GET | `/v1/restaurants/{restaurantId}/menu` | propriétaire ou manager (tout le menu) |
+| POST, PATCH, DELETE | `/v1/restaurants/{restaurantId}/menu/categories[/{id}]` | propriétaire ou manager |
+| POST, PATCH, DELETE | `/v1/restaurants/{restaurantId}/menu/products[/{id}]` | propriétaire ou manager — `options` remplace toutes les options |
+| GET | `/v1/device/menu` | caisse (catégories actives, produits disponibles) |
+| GET | `/v1/restaurants/{restaurantId}/staff` | propriétaire ou manager |
+| POST, PATCH, DELETE | `/v1/restaurants/{restaurantId}/staff[/{id}]` | propriétaire |
+| POST | `/v1/restaurants/{restaurantId}/staff/{id}/pin` | propriétaire |
+| GET | `/v1/device/staff` | caisse (personnel actif, PIN hachés) |
+
+Suppressions : toujours **logiques** (`deleted_at`) pour le menu et le personnel, car les tickets passés y font référence.
 
 ## Configuration (`apps/api/.env`, jamais commité)
 

@@ -1,10 +1,11 @@
-import { randomBytes } from "node:crypto";
-import { createDatabase, type Database, runMigrations } from "@cx/db";
-import { sql } from "drizzle-orm";
+import { randomBytes, randomUUID } from "node:crypto";
+import { createDatabase, type Database, runMigrations, schema } from "@cx/db";
+import { eq, sql } from "drizzle-orm";
 import postgres from "postgres";
 import { type App, createApp } from "./app.ts";
 import { createAuth } from "./auth/better-auth.ts";
 import { loadConfig } from "./config.ts";
+import { createRestaurantWithOwner } from "./modules/restaurants/restaurants.service.ts";
 
 /**
  * Base jetable PROPRE à l'API (`<base>_api`), pour que ses tests ne se mélangent pas à ceux de
@@ -71,4 +72,63 @@ export async function signUp(app: App, email: string, name = "Gérant"): Promise
     throw new Error("Aucun cookie de session renvoyé");
   }
   return cookie.split(";")[0] ?? "";
+}
+
+/** Requête JSON du back-office avec le cookie de session. */
+export function asUser(cookie: string, method = "GET", payload?: unknown): RequestInit {
+  return {
+    method,
+    headers: { cookie, origin: ORIGIN, "content-type": "application/json" },
+    ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
+  };
+}
+
+/** Requête d'une caisse avec son jeton d'appareil. */
+export function asDevice(token: string): RequestInit {
+  return { headers: { authorization: `Bearer ${token}` } };
+}
+
+/** Compte inscrit, propriétaire d'un nouveau restaurant. */
+export async function seedOwner(
+  ctx: TestContext,
+  email: string,
+  restaurantName = "Le Bon Goût",
+): Promise<{ cookie: string; restaurantId: string }> {
+  const cookie = await signUp(ctx.app, email);
+  const { restaurantId } = await createRestaurantWithOwner(ctx.db, {
+    name: restaurantName,
+    ownerEmail: email,
+  });
+  return { cookie, restaurantId };
+}
+
+/** Rattache un compte existant à un restaurant avec un rôle donné. */
+export async function addMember(
+  ctx: TestContext,
+  email: string,
+  restaurantId: string,
+  role: "owner" | "manager",
+): Promise<string> {
+  const cookie = await signUp(ctx.app, email);
+  const [user] = await ctx.db
+    .select({ id: schema.authUsers.id })
+    .from(schema.authUsers)
+    .where(eq(schema.authUsers.email, email));
+  await ctx.db
+    .insert(schema.restaurantMembers)
+    .values({ id: randomUUID(), restaurantId, userId: user?.id ?? "", role });
+  return cookie;
+}
+
+/** Enregistre une caisse et renvoie son jeton. */
+export async function seedDevice(
+  ctx: TestContext,
+  cookie: string,
+  restaurantId: string,
+): Promise<string> {
+  const response = await ctx.app.request(
+    `/v1/restaurants/${restaurantId}/devices`,
+    asUser(cookie, "POST", { name: "Caisse 1", platform: "windows" }),
+  );
+  return ((await response.json()) as { token: string }).token;
 }
