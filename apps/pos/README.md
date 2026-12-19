@@ -9,9 +9,20 @@ Caisse (React + Vite, emballée par Tauri 2 pour Windows et Android, ADR 0002).
 
 ## Lancer en local
 
-1. API et back-office lancés (voir `apps/web/README.md`), avec `http://localhost:5173` dans `CORS_ORIGINS` de l'API.
+1. API et back-office lancés (voir `apps/web/README.md`), avec `http://localhost:5173` (et pour l'application native `tauri://localhost,http://tauri.localhost`) dans `CORS_ORIGINS` de l'API.
 2. Dans le back-office : ajouter des employés (Personnel), puis une caisse (Caisses) et copier son code d'activation.
 3. `pnpm --filter @cx/pos dev`, ouvrir http://localhost:5173 et coller le code. L'adresse de l'API se change avec `VITE_API_URL` (par défaut `http://localhost:3000`).
+
+## Application installée (Tauri 2)
+
+Le même code est emballé dans une application native (`src-tauri/`). Le jeton d'appareil y est rangé dans le coffre du système (`src-tauri/src/vault.rs` : Gestionnaire d'identification sous Windows, dossier privé de l'application sous Android) ; `lib/vault.ts` choisit le coffre selon l'environnement.
+
+- Prérequis : Rust stable (`rustup`), et sous Windows les outils de build C++ de Visual Studio et WebView2 (déjà présent sur Windows 10/11).
+- `pnpm --filter @cx/pos tauri dev` : fenêtre native branchée sur le serveur Vite.
+- `pnpm --filter @cx/pos tauri build` : installateurs `.msi` et `.exe` dans `src-tauri/target/release/bundle/`. Pour viser l'API de production : `VITE_API_URL=https://… pnpm --filter @cx/pos tauri build`.
+- La CI (« Caisse Windows ») construit les installateurs sur Windows et les joint au run pendant 14 jours. Ils ne sont pas encore signés (étape 8) : Windows affiche un avertissement SmartScreen.
+- L'identifiant `com.cxcaisse.app` est provisoire, lié au choix du nom de domaine.
+- Android viendra dans une PR suivante (SDK Android, signature de l'APK).
 
 ## Commandes
 

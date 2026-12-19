@@ -1,7 +1,9 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
+
 /**
- * Coffre du jeton d'appareil. Dans l'application Tauri, le jeton ira dans le coffre du système
- * (docs/06) ; en mode navigateur (PWA de secours, développement), il reste dans le stockage
- * local du navigateur.
+ * Coffre du jeton d'appareil (docs/06). Dans l'application Tauri, il est confié à la partie
+ * native (coffre du système sur Windows, dossier privé de l'application sur Android) ; en mode
+ * navigateur (PWA de secours, développement), il reste dans le stockage local du navigateur.
  */
 export interface DeviceVault {
   read(): Promise<string | null>;
@@ -16,6 +18,15 @@ export const browserVault: DeviceVault = {
   write: async (token) => localStorage.setItem(KEY, token),
   clear: async () => localStorage.removeItem(KEY),
 };
+
+export const tauriVault: DeviceVault = {
+  read: () => invoke<string | null>("vault_read"),
+  write: (token) => invoke("vault_write", { token }),
+  clear: () => invoke("vault_clear"),
+};
+
+/** Coffre de la plateforme où tourne la caisse. */
+export const deviceVault: DeviceVault = isTauri() ? tauriVault : browserVault;
 
 /** Forme du jeton : `cxd.<restaurantId>.<deviceId>.<secret>` (docs/06). */
 export function looksLikeDeviceToken(value: string): boolean {

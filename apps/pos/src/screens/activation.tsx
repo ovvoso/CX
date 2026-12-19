@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { ApiClientError, errorMessage, posRequest } from "../lib/api.ts";
 import { deviceIdentitySchema, useSession } from "../lib/session.ts";
-import { browserVault, looksLikeDeviceToken } from "../lib/vault.ts";
+import { deviceVault, looksLikeDeviceToken } from "../lib/vault.ts";
 
 /** Première ouverture : la caisse reçoit le code d'activation créé dans le back-office. */
 export function ActivationScreen() {
@@ -24,7 +24,7 @@ export function ActivationScreen() {
     setError(null);
     try {
       const device = await posRequest(token, "/v1/device/me", deviceIdentitySchema);
-      await browserVault.write(token);
+      await deviceVault.write(token);
       activate(token, device);
       await navigate({ to: "/" });
     } catch (failure) {
