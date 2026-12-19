@@ -16,8 +16,8 @@ flowchart LR
 
 | Étape | Contenu | Livrable vérifiable |
 |---|---|---|
-| **0 · Socle** (en cours) | pnpm + Turborepo, TypeScript strict, Biome, dependency-cruiser, Vitest, CI GitHub Actions, paquets vides | `pnpm check` vert en CI |
-| **1 · Domaine** | `packages/contracts` et `packages/domain` : produits, options, panier, totaux, paiements, rendu, clôture | Tests unitaires ≥ 95 % de couverture |
+| **0 · Socle** ✅ terminé (PR 1) | pnpm + Turborepo, TypeScript strict, Biome, dependency-cruiser, Vitest, CI GitHub Actions, paquets vides | `pnpm check` vert en CI |
+| **1 · Domaine** (en cours) | `packages/contracts` et `packages/domain` : produits, options, panier, totaux, paiements, rendu, clôture | Tests unitaires ≥ 95 % de couverture |
 | **2 · Base et API** | Schéma Drizzle, migrations, RLS, Better Auth, modules `menu`, `staff`, `devices`, `orders`, `payments` | Contrat OpenAPI publié ; tests d'isolation RLS |
 | **3 · Back-office** | Next.js : connexion, gestion du menu avec photos, personnel et PIN, enregistrement des caisses | Un manager crée le menu complet du restaurant pilote |
 | **4 · Caisse en ligne** | Tauri + React : PIN, prise de commande, encaissement espèces / Orange Money / MTN MoMo | Une vente complète en moins de 15 s |

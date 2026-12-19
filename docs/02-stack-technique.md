@@ -122,6 +122,8 @@ Vitest (unitaires et intégration), Playwright (parcours web et caisse), Testcon
 | Biome | 2.6.11 |
 | Vitest | 5.1.2 |
 | dependency-cruiser | 18.9.1 |
+| Zod | 4.6.7 (étape 1) |
+| @vitest/coverage-v8 | 5.1.2 (étape 1) |
 
 Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont figées à l'étape où elles sont ajoutées, et ce tableau est complété dans la même PR.
 

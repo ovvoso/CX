@@ -212,6 +212,8 @@ flowchart BT
 
 Un `apps/*` ne dépend jamais d'un autre `apps/*`.
 
+Les fichiers de test (`*.test.ts`, `*.test-utils.ts`) et de configuration d'outils (`vitest.config.ts`) peuvent en plus importer les outils de test (Vitest) ; ils ne sont jamais embarqués dans les applications.
+
 ## Couches dans l'API
 
 Chaque module métier (`orders`, `menu`, `payments`, `staff`, `cash-sessions`, `reports`, `sync`…) suit la même structure :
