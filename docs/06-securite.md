@@ -10,6 +10,42 @@ Référence : OWASP ASVS (niveau 2) et OWASP Top 10.
 - Hors ligne, la caisse vérifie les PIN avec la copie locale hachée.
 - Verrouillage automatique de la caisse après inactivité (durée réglable).
 
+### Mise en service d'une caisse puis connexion d'un employé
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor M as Manager
+  actor C as Caissier
+  participant P as Caisse
+  participant K as Coffre sécurisé du système
+  participant A as API
+  M->>P: se connecte (e-mail + mot de passe)
+  P->>A: demande d'enregistrement de l'appareil
+  A-->>P: jeton d'appareil (révocable)
+  P->>K: stocke le jeton
+  A-->>P: liste du personnel avec PIN hachés
+  Note over P: Ensuite, chaque jour, même hors ligne
+  C->>P: saisit son PIN
+  P->>P: vérifie le hachage localement (5 essais max)
+  P-->>C: session caissier ouverte
+  P->>A: chaque envoi porte jeton d'appareil + id employé
+```
+
+### Défense en profondeur
+
+```mermaid
+flowchart LR
+  U["Requête"] --> T["HTTPS / HSTS"]
+  T --> RL["Limitation de débit"]
+  RL --> AU["Authentification<br/>session ou jeton d'appareil"]
+  AU --> Z["Validation Zod"]
+  Z --> RB["Contrôle du rôle"]
+  RB --> AP["Filtre restaurant_id<br/>(application)"]
+  AP --> RLS["RLS PostgreSQL"]
+  RLS --> AUD["Journal d'audit"]
+```
+
 ## Autorisations (rôles)
 
 | Action | Caissier | Manager | Propriétaire | Super-admin |

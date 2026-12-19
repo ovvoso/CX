@@ -11,6 +11,19 @@
 
 ## Architecture de l'impression
 
+```mermaid
+flowchart LR
+  O["Commande payée"] --> L["packages/printing<br/>description neutre du ticket"]
+  L --> Q[("File d'impression locale")]
+  Q --> D{"Plateforme"}
+  D -- Windows --> W["Pilote Tauri<br/>USB ou TCP 9100"]
+  D -- Android --> AN["Pilote Tauri<br/>réseau ou Bluetooth"]
+  D -- Navigateur --> BR["Impression navigateur<br/>CSS 80 mm"]
+  W & AN --> E["Commandes ESC/POS"] --> PR["🖨️ Imprimante"]
+  PR -- impulsion --> TI["Tiroir-caisse"]
+  PR -. erreur : papier, hors tension .-> Q
+```
+
 1. `packages/printing` construit le ticket sous forme d'une **description neutre** (lignes de texte, alignement, gras, taille, séparateurs, logo, QR code), indépendante de l'imprimante.
 2. Un **pilote** traduit cette description en commandes ESC/POS et l'envoie :
    - Tauri Windows : USB ou réseau (TCP port 9100).

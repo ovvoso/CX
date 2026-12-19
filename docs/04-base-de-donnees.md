@@ -25,16 +25,150 @@ Toutes les dates sont stockées en **UTC** et affichées dans le fuseau du resta
 
 ## Modèle de données du MVP
 
+```mermaid
+erDiagram
+  RESTAURANTS ||--o{ DEVICES : "enregistre"
+  RESTAURANTS ||--o{ STAFF_MEMBERS : "emploie"
+  RESTAURANTS ||--o{ CATEGORIES : "possède"
+  CATEGORIES ||--o{ PRODUCTS : "contient"
+  PRODUCTS ||--o{ PRODUCT_OPTIONS : "propose"
+  PRODUCT_OPTIONS ||--o{ OPTION_CHOICES : "offre"
+  RESTAURANTS ||--o{ CASH_SESSIONS : "ouvre"
+  CASH_SESSIONS ||--o{ CASH_MOVEMENTS : "enregistre"
+  CASH_SESSIONS ||--o{ ORDERS : "regroupe"
+  DEVICES ||--o{ ORDERS : "crée"
+  STAFF_MEMBERS ||--o{ ORDERS : "saisit"
+  ORDERS ||--|{ ORDER_LINES : "contient"
+  ORDER_LINES ||--o{ ORDER_LINE_CHOICES : "précise"
+  PRODUCTS ||--o{ ORDER_LINES : "copié dans"
+  ORDERS ||--o{ PAYMENTS : "réglée par"
+  RESTAURANTS ||--o{ AUDIT_LOGS : "trace"
+
+  RESTAURANTS {
+    uuid id PK
+    text name
+    text currency "GNF"
+    text timezone "Africa/Conakry"
+  }
+  DEVICES {
+    uuid id PK
+    uuid restaurant_id FK
+    text name
+    text platform "windows | android | web"
+    timestamptz revoked_at
+  }
+  STAFF_MEMBERS {
+    uuid id PK
+    uuid restaurant_id FK
+    text full_name
+    text role "owner | manager | cashier"
+    text pin_hash
+    boolean is_active
+  }
+  CATEGORIES {
+    uuid id PK
+    uuid restaurant_id FK
+    text name
+    int sort_order
+  }
+  PRODUCTS {
+    uuid id PK
+    uuid restaurant_id FK
+    uuid category_id FK
+    text name
+    bigint price
+    text image_url
+    boolean is_available
+  }
+  PRODUCT_OPTIONS {
+    uuid id PK
+    uuid product_id FK
+    text name "ex. Taille"
+    boolean is_required
+  }
+  OPTION_CHOICES {
+    uuid id PK
+    uuid option_id FK
+    text name "ex. Grand"
+    bigint price_delta
+  }
+  CASH_SESSIONS {
+    uuid id PK
+    uuid restaurant_id FK
+    uuid device_id FK
+    bigint opening_float
+    bigint counted_cash
+    timestamptz opened_at
+    timestamptz closed_at
+  }
+  CASH_MOVEMENTS {
+    uuid id PK
+    uuid cash_session_id FK
+    text kind "float | in | out"
+    bigint amount
+    text reason
+  }
+  ORDERS {
+    uuid id PK
+    uuid restaurant_id FK
+    uuid cash_session_id FK
+    uuid device_id FK
+    uuid staff_member_id FK
+    text number "ex. 0042"
+    text type "dine_in | takeaway | counter"
+    text status "open | paid | cancelled"
+    bigint subtotal
+    bigint discount
+    bigint total
+  }
+  ORDER_LINES {
+    uuid id PK
+    uuid order_id FK
+    uuid product_id FK
+    text product_name "copié"
+    bigint unit_price "copié"
+    int quantity
+    bigint line_total
+  }
+  ORDER_LINE_CHOICES {
+    uuid id PK
+    uuid order_line_id FK
+    text choice_name "copié"
+    bigint price_delta "copié"
+  }
+  PAYMENTS {
+    uuid id PK
+    uuid order_id FK
+    text method "cash | orange_money | mtn_momo"
+    bigint amount
+    bigint amount_received
+    bigint change_given
+    text transaction_ref
+  }
+  AUDIT_LOGS {
+    uuid id PK
+    uuid restaurant_id FK
+    uuid actor_id
+    text action
+    jsonb before
+    jsonb after
+    timestamptz at
+  }
 ```
-restaurants ─┬─ devices (postes de caisse enregistrés)
-             ├─ staff_members ── staff_roles
-             ├─ categories ── products ── product_options ── option_choices
-             ├─ cash_sessions (ouverture / clôture de caisse)
-             │      └─ cash_movements (fond, entrées, sorties)
-             ├─ orders ── order_lines ── order_line_choices
-             │      └─ payments
-             ├─ receipt_counters (numérotation des tickets)
-             └─ audit_logs
+
+Les colonnes communes (`created_at`, `updated_at`, `version`, `deleted_at`) existent sur toutes les tables mais ne sont pas répétées dans le schéma.
+
+### Cycle de vie d'une commande
+
+```mermaid
+stateDiagram-v2
+  [*] --> open : création à la caisse
+  open --> open : ajout / retrait de lignes
+  open --> paid : somme des paiements = total
+  open --> cancelled : annulation avant paiement
+  paid --> paid : remboursement (paiement négatif, validation manager)
+  paid --> [*]
+  cancelled --> [*]
 ```
 
 ### Tables principales
@@ -59,6 +193,21 @@ restaurants ─┬─ devices (postes de caisse enregistrés)
 
 ## Isolation (RLS)
 
+```mermaid
+sequenceDiagram
+  participant C as Client (caisse ou web)
+  participant A as API
+  participant P as PostgreSQL
+  C->>A: requête + session / jeton d'appareil
+  A->>A: identifie le restaurant et le rôle
+  A->>P: BEGIN · SET LOCAL app.restaurant_id = '…'
+  A->>P: SELECT … (filtré par l'application)
+  P->>P: politique RLS : restaurant_id = app.restaurant_id
+  P-->>A: lignes de CE restaurant uniquement
+  A->>P: COMMIT
+  A-->>C: réponse
+```
+
 - Chaque requête de l'API ouvre une transaction et fixe `app.restaurant_id` (`SET LOCAL`).
 - Les politiques RLS n'autorisent que les lignes de ce restaurant.
 - Le rôle PostgreSQL de l'application n'est **pas** propriétaire des tables et ne contourne pas RLS.
@@ -67,6 +216,7 @@ restaurants ─┬─ devices (postes de caisse enregistrés)
 
 ## Base locale (caisse)
 
+- Côté serveur, la table technique `processed_mutations` (id de mutation, appareil, date, résultat) garantit qu'une mutation n'est appliquée qu'une fois.
 - Même modèle simplifié, plus deux tables techniques : `outbox` (mutations à envoyer) et `sync_state` (curseurs de synchronisation).
 - Voir [07 — Hors ligne et synchronisation](07-synchronisation-hors-ligne.md).
 

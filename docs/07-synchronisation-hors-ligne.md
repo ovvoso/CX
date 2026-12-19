@@ -12,6 +12,86 @@ La caisse fonctionne **toute une journée sans internet** et se synchronise dès
 4. Le serveur applique chaque mutation **une seule fois** (il mémorise les identifiants déjà traités) et répond, pour chacune : acceptée, déjà traitée, ou refusée avec un code.
 5. La caisse récupère les changements du serveur (menu, prix, personnel…) via `GET /sync/pull?cursor=…`, en ne demandant que ce qui a changé depuis son dernier curseur.
 
+### Comment les données circulent
+
+```mermaid
+flowchart TB
+  subgraph Caisse["Caisse (apps/pos)"]
+    UI["Écran de caisse"] --> DOM["domain<br/>calcule les totaux"]
+    DOM --> TX{{"Transaction SQLite"}}
+    TX --> LOC[("Tables locales<br/>orders · payments…")]
+    TX --> OUT[("outbox<br/>mutations en attente")]
+    OUT --> SYNC["packages/sync"]
+    SYNC -- applique les changements reçus --> LOC
+  end
+  subgraph Serveur["Serveur (apps/api)"]
+    PUSH["POST /sync/push"]
+    PULL["GET /sync/pull?cursor="]
+    IDEM[("processed_mutations<br/>anti-doublon")]
+    PG[("PostgreSQL")]
+    PUSH --> IDEM
+    PUSH --> PG
+    PG --> PULL
+  end
+  SYNC -- "1 · envoie les ventes vers le serveur" --> PUSH
+  PULL -- "2 · renvoie menu, prix, personnel vers la caisse" --> SYNC
+```
+
+### Une journée avec une coupure
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor K as Caissier
+  participant P as Caisse
+  participant L as SQLite local
+  participant Q as Outbox
+  participant A as API
+  participant D as PostgreSQL
+
+  Note over P,A: Internet coupé
+  K->>P: vend 2 burgers, paie en espèces
+  P->>L: écrit la commande et le paiement
+  P->>Q: ajoute 2 mutations (id UUIDv7)
+  P-->>K: ticket imprimé, vente terminée
+  P--xA: tentative d'envoi échoue, nouvel essai plus tard
+
+  Note over P,A: Internet revenu
+  P->>A: POST /sync/push (lot de mutations, dans l'ordre)
+  A->>D: mutation déjà traitée ? non → appliquer
+  A->>D: enregistrer l'id dans processed_mutations
+  A-->>P: accepted ×2
+  P->>Q: retire les mutations acceptées
+  P->>A: GET /sync/pull?cursor=…
+  A-->>P: nouveaux prix, produits, employés + nouveau curseur
+  P->>L: met à jour les référentiels locaux
+```
+
+### Vie d'une mutation
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending : action à la caisse
+  pending --> sending : réseau disponible
+  sending --> acked : accepted / already_processed
+  sending --> pending : erreur réseau (nouvel essai, délai croissant)
+  sending --> rejected : données refusées par le serveur
+  rejected --> [*] : signalée au manager
+  acked --> [*] : retirée de l'outbox
+```
+
+### Format d'une mutation
+
+```json
+{
+  "id": "01937b2e-6a1c-7c3e-9f2a-1b2c3d4e5f60",
+  "type": "order.created",
+  "deviceId": "…",
+  "occurredAt": "2026-12-19T14:32:05Z",
+  "payload": { "...": "validé par le schéma Zod du type" }
+}
+```
+
 ## Qui fait foi
 
 | Donnée | Source de vérité | Conflit possible ? |

@@ -1,22 +1,142 @@
 # 01 — Architecture
 
-## Vue d'ensemble
+## Style d'architecture retenu
 
+CX suit **trois idées complémentaires** :
+
+| Idée | Ce que ça veut dire | Pourquoi pour CX |
+|---|---|---|
+| **Monolithe modulaire** | Une seule API, découpée en modules métier indépendants (commandes, menu, paiements…) | Une petite équipe, un seul déploiement, simple à auditer. Un module pourra devenir un service séparé plus tard si un vrai besoin apparaît. |
+| **Architecture en couches (inspirée hexagonale)** | Le cœur métier (`packages/domain`) ne connaît ni la base, ni HTTP, ni l'interface | Les règles d'argent sont testables seules et réutilisées telles quelles par l'API et la caisse. |
+| **Offline-first côté caisse** | La caisse lit et écrit d'abord en local, puis synchronise | Internet et électricité instables : la vente ne doit jamais s'arrêter. |
+
+### Alternatives écartées
+
+| Option | Raison du rejet |
+|---|---|
+| Microservices | Trop d'infrastructure, de déploiements et de pannes possibles pour une petite équipe et un MVP. |
+| Tout serverless (fonctions) | Démarrages à froid, synchro et transactions plus difficiles, coût imprévisible. |
+| Caisse 100 % en ligne (navigateur) | Inutilisable pendant une coupure réseau. |
+| Base partagée accédée directement par les clients | Pas de contrôle central des règles ni de la sécurité. |
+
+## Architecture fonctionnelle
+
+Qui fait quoi, indépendamment de la technique.
+
+```mermaid
+flowchart LR
+  subgraph Acteurs
+    CA["👤 Caissier / Serveur"]
+    CU["👨‍🍳 Cuisine"]
+    MA["👤 Manager / Propriétaire"]
+    SA["🛡️ Super-admin CX"]
+    CL["🧑 Client du restaurant"]
+  end
+
+  subgraph CX["CX"]
+    direction TB
+    F1["Prise de commande<br/>sur place · à emporter · comptoir"]
+    F2["Encaissement<br/>espèces · Orange Money · MTN MoMo"]
+    F3["Tickets<br/>client et cuisine 80 mm"]
+    F4["Sessions de caisse<br/>ouverture · clôture · écarts"]
+    F5["Menu<br/>catégories · produits · options · prix"]
+    F6["Personnel et rôles<br/>PIN · droits"]
+    F7["Rapports<br/>ventes · produits · moyens de paiement"]
+    F8["Restaurants et abonnements"]
+    F9["Synchronisation<br/>hors ligne ↔ serveur"]
+  end
+
+  CL -- commande et paie --> CA
+  CA --> F1 --> F2 --> F3
+  CA --> F4
+  F3 -- ticket cuisine --> CU
+  MA --> F5
+  MA --> F6
+  MA --> F7
+  SA --> F8
+  F1 & F2 & F4 -.-> F9
+  F5 & F6 -.-> F9
 ```
-                 ┌──────────────────────────── Internet ────────────────────────────┐
-                 │                                                                   │
-┌──────────────┐ │  ┌───────────────────────┐        ┌───────────────────────────┐  │
-│ Caisse       │ │  │ apps/web (Next.js)    │        │ apps/api (Hono, REST)     │  │
-│ apps/pos     │◄┼─►│ site, back-office,     │◄──────►│ OpenAPI, auth, synchro,   │  │
-│ Tauri 2      │ │  │ super-admin           │        │ logique métier            │  │
-│ Windows /    │ │  └───────────────────────┘        └─────────────┬─────────────┘  │
-│ Android      │ │                                                  │                │
-│ SQLite local │◄┼──────────── synchro (HTTPS) ─────────────────────┤                │
-└──────────────┘ │                                    ┌─────────────▼─────────────┐  │
-       │         │                                    │ PostgreSQL (RLS)          │  │
-  Imprimante     │                                    └───────────────────────────┘  │
-  ESC/POS 80 mm  └───────────────────────────────────────────────────────────────────┘
+
+### Domaines fonctionnels et modules
+
+| Domaine | Module API | Écrans |
+|---|---|---|
+| Commandes | `orders` | Caisse |
+| Paiements | `payments` | Caisse |
+| Sessions de caisse | `cash-sessions` | Caisse, back-office |
+| Menu | `menu` | Back-office (édition), caisse (lecture) |
+| Personnel | `staff` | Back-office |
+| Appareils | `devices` | Back-office |
+| Rapports | `reports` | Back-office |
+| Restaurants, abonnements | `tenants` | Super-admin |
+| Synchronisation | `sync` | Caisse (invisible) |
+| Audit | `audit` | Back-office, super-admin |
+
+## Architecture technique
+
+Les briques logicielles et la façon dont elles communiquent.
+
+```mermaid
+flowchart TB
+  subgraph Restaurant["🏪 Dans le restaurant"]
+    direction TB
+    POS["apps/pos — Caisse<br/>React + Vite + Tauri 2<br/>Windows · Android"]
+    SQLITE[("SQLite local<br/>données + outbox")]
+    PRN["🖨️ Imprimante ESC/POS 80 mm"]
+    DRAWER["Tiroir-caisse"]
+    POS <--> SQLITE
+    POS -- USB · réseau · Bluetooth --> PRN
+    PRN --> DRAWER
+  end
+
+  subgraph Navigateur["💻 Navigateur"]
+    WEBUI["Back-office · Super-admin · Site"]
+  end
+
+  subgraph Cloud["☁️ Hébergement"]
+    direction TB
+    WEB["apps/web — Next.js<br/>site · back-office · super-admin"]
+    API["apps/api — Hono<br/>REST + OpenAPI · Better Auth"]
+    JOBS["Tâches de fond<br/>pg-boss"]
+    PG[("PostgreSQL<br/>RLS par restaurant")]
+    S3[("Stockage objet S3<br/>photos produits")]
+    WEB -- HTTPS JSON --> API
+    API --> PG
+    JOBS --> PG
+    API --> S3
+  end
+
+  WEBUI -- HTTPS --> WEB
+  POS -- "HTTPS : /sync/push · /sync/pull" --> API
+  API -. erreurs .-> SENTRY["Sentry"]
+  POS -. erreurs .-> SENTRY
 ```
+
+### Protocoles et formats
+
+| Échange | Protocole | Format | Authentification |
+|---|---|---|---|
+| Navigateur → web | HTTPS | HTML / RSC | Cookie de session |
+| Web → API | HTTPS | JSON (contrat OpenAPI) | Cookie de session transmis |
+| Caisse → API | HTTPS | JSON (lots de mutations) | Jeton d'appareil + employé (PIN) |
+| Caisse → imprimante | USB, TCP 9100, Bluetooth | ESC/POS | — |
+| API → PostgreSQL | TCP/TLS | SQL (Drizzle) | Rôle applicatif sans contournement RLS |
+
+## Architecture de déploiement
+
+```mermaid
+flowchart LR
+  DEV["👩‍💻 Développeur"] -- push / PR --> GH["GitHub<br/>dépôt CX"]
+  GH --> CI["GitHub Actions<br/>lint · types · tests · build"]
+  CI -- main --> WEBH["Hébergeur web<br/>apps/web"]
+  CI -- main --> APIH["Hébergeur API<br/>apps/api"]
+  APIH --> DB[("PostgreSQL managé<br/>+ sauvegardes chiffrées")]
+  CI -- étiquette pos-vX.Y.Z --> REL["Builds signés<br/>.msi Windows · .apk Android"]
+  REL -- mise à jour automatique signée --> POSD["Caisses installées"]
+```
+
+Trois environnements séparés : `development`, `staging`, `production`.
 
 ## Principes
 
@@ -61,6 +181,35 @@ CX/
 | `apps/pos` | `domain`, `contracts`, `db-local`, `sync`, `ui`, `printing` |
 | `apps/web` | `contracts`, `ui` (jamais `db`) |
 
+
+```mermaid
+flowchart BT
+  contracts["packages/contracts<br/>schémas Zod"]
+  domain["packages/domain<br/>règles métier pures"]
+  db["packages/db<br/>PostgreSQL"]
+  dblocal["packages/db-local<br/>SQLite"]
+  sync["packages/sync"]
+  ui["packages/ui<br/>design system"]
+  printing["packages/printing"]
+  api["apps/api"]
+  pos["apps/pos"]
+  web["apps/web"]
+  domain --> contracts
+  db --> domain
+  dblocal --> domain
+  sync --> dblocal
+  sync --> contracts
+  printing --> domain
+  api --> db
+  api --> domain
+  pos --> sync
+  pos --> printing
+  pos --> ui
+  pos --> domain
+  web --> ui
+  web --> contracts
+```
+
 Un `apps/*` ne dépend jamais d'un autre `apps/*`.
 
 ## Couches dans l'API
@@ -73,6 +222,16 @@ modules/orders/
 ├── orders.service.ts     # Cas d'usage : orchestre domaine + dépôt, gère les transactions.
 ├── orders.repository.ts  # Accès aux données (Drizzle). Aucune règle métier.
 └── orders.test.ts
+```
+
+
+```mermaid
+flowchart LR
+  REQ["Requête HTTP"] --> R["routes<br/>validation Zod · codes HTTP"]
+  R --> S["service<br/>cas d'usage · transaction"]
+  S --> D["domain<br/>règles métier pures"]
+  S --> RP["repository<br/>Drizzle"]
+  RP --> PG[("PostgreSQL")]
 ```
 
 Flux : `routes → service → (domain + repository)`. Une route n'appelle jamais un repository directement.

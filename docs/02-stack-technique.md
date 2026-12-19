@@ -2,6 +2,56 @@
 
 Seules les technologies ci-dessous sont autorisées. Les **versions exactes** sont figées dans `package.json`, `pnpm-lock.yaml`, `Cargo.lock` et `.nvmrc` au premier commit de code, en prenant la dernière version stable de chacune. On ne monte de version majeure que par une PR dédiée.
 
+## Les technologies en un coup d'œil
+
+**Socle**  
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white) ![pnpm](https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white) ![Turborepo](https://img.shields.io/badge/Turborepo-EF4444?style=for-the-badge&logo=turborepo&logoColor=white) ![Zod](https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white) ![Biome](https://img.shields.io/badge/Biome-60A5FA?style=for-the-badge&logo=biome&logoColor=white)
+
+**Frontend**  
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white) ![React](https://img.shields.io/badge/React-149ECA?style=for-the-badge&logo=react&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white) ![Tauri 2](https://img.shields.io/badge/Tauri_2-24C8D8?style=for-the-badge&logo=tauri&logoColor=white) ![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white) ![shadcn/ui](https://img.shields.io/badge/shadcn/ui-000000?style=for-the-badge&logo=shadcnui&logoColor=white) ![Lucide](https://img.shields.io/badge/Lucide-F56565?style=for-the-badge&logo=lucide&logoColor=white) ![Zustand](https://img.shields.io/badge/Zustand-453F39?style=for-the-badge) ![TanStack Query](https://img.shields.io/badge/TanStack_Query-FF4154?style=for-the-badge&logo=reactquery&logoColor=white) ![TanStack Router](https://img.shields.io/badge/TanStack_Router-FF4154?style=for-the-badge&logo=tanstack&logoColor=white) ![React Hook Form](https://img.shields.io/badge/React_Hook_Form-EC5990?style=for-the-badge&logo=reacthookform&logoColor=white)
+
+**Backend**  
+![Hono](https://img.shields.io/badge/Hono-E36002?style=for-the-badge&logo=hono&logoColor=white) ![OpenAPI](https://img.shields.io/badge/OpenAPI-6BA539?style=for-the-badge&logo=openapiinitiative&logoColor=white) ![Drizzle ORM](https://img.shields.io/badge/Drizzle_ORM-C5F74F?style=for-the-badge&logo=drizzle&logoColor=black) ![Better Auth](https://img.shields.io/badge/Better_Auth-000000?style=for-the-badge) ![pg-boss](https://img.shields.io/badge/pg--boss-336791?style=for-the-badge) ![pino](https://img.shields.io/badge/pino-687634?style=for-the-badge)
+
+**Données**  
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white) ![S3](https://img.shields.io/badge/S3-569A31?style=for-the-badge&logo=amazons3&logoColor=white)
+
+**Qualité et exploitation**  
+![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white) ![Sentry](https://img.shields.io/badge/Sentry-362D59?style=for-the-badge&logo=sentry&logoColor=white)
+
+**Plateformes caisse**  
+![Windows](https://img.shields.io/badge/Windows-0078D4?style=for-the-badge) ![Android](https://img.shields.io/badge/Android-34A853?style=for-the-badge&logo=android&logoColor=white) ![Rust (Tauri)](https://img.shields.io/badge/Rust_(Tauri)-000000?style=for-the-badge&logo=rust&logoColor=white)
+
+```mermaid
+flowchart TB
+  subgraph Clients
+    W["Next.js · React · Tailwind · shadcn/ui"]
+    P["React · Vite · Tauri 2 (Rust) · Zustand · TanStack"]
+  end
+  subgraph Partagé["Paquets partagés (TypeScript)"]
+    Z["Zod (contrats)"]
+    DM["domain"]
+    UI["ui (Tailwind + shadcn/ui)"]
+  end
+  subgraph Serveur
+    H["Hono + OpenAPI · Better Auth · pg-boss · pino"]
+  end
+  subgraph Données
+    PG[("PostgreSQL + RLS")]
+    SL[("SQLite")]
+    S3[("Stockage S3")]
+  end
+  W --> H
+  P --> H
+  P --> SL
+  W & P --> UI
+  W & P & H --> Z
+  P & H --> DM
+  H -- Drizzle --> PG
+  P -- Drizzle --> SL
+  H --> S3
+```
+
 ## Socle
 
 | Rôle | Choix | Pourquoi |
