@@ -164,7 +164,7 @@ erDiagram
   AUDIT_LOGS {
     uuid id PK
     uuid restaurant_id FK
-    uuid actor_id
+    text actor_id
     text action
     jsonb before
     jsonb after
@@ -251,6 +251,29 @@ Code : [`packages/db`](../packages/db). Schéma Drizzle dans `src/schema/`, migr
 | Montants | `bigint` en base, lus en `number` entier par Drizzle (`mode: "number"`). |
 
 Tests : `packages/db/src/database.test.ts` (isolation, références croisées, immuabilité, contraintes), sur un vrai PostgreSQL avec un rôle non superutilisateur.
+
+## Identité et accès (étape 2b)
+
+Migration `0002_identite_et_membres.sql`. Ces tables sont **hors RLS** : on les lit avant de connaître le restaurant, et seul le module d'authentification de l'API y accède (voir [06 — Sécurité](06-securite.md)).
+
+```mermaid
+erDiagram
+  AUTH_USERS ||--o{ AUTH_SESSIONS : "ouvre"
+  AUTH_USERS ||--o{ AUTH_ACCOUNTS : "s'identifie par"
+  AUTH_USERS ||--o{ RESTAURANT_MEMBERS : "appartient à"
+  RESTAURANTS ||--o{ RESTAURANT_MEMBERS : "accorde l'accès"
+  RESTAURANT_MEMBERS {
+    uuid id PK
+    uuid restaurant_id FK
+    text user_id FK
+    text role "owner | manager"
+  }
+```
+
+- **auth_users**, **auth_sessions**, **auth_accounts**, **auth_verifications** : tables de Better Auth (identifiants texte, mot de passe haché en Argon2id dans `auth_accounts.password`).
+- **restaurant_members** : un compte back-office, un restaurant, un rôle ; unique par couple restaurant + compte.
+- **audit_logs.actor_id** passe de `uuid` à `text`, pour accepter les identifiants des comptes Better Auth.
+- Les caissiers ne sont pas des comptes : ils restent dans `staff_members` (PIN), sous RLS.
 
 ## Migrations
 

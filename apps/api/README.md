@@ -3,5 +3,35 @@
 API REST (Hono + OpenAPI) : seule porte d'entrée vers PostgreSQL.
 
 - **Dépend de** : `@cx/contracts`, `@cx/domain`, `@cx/db`.
-- **Règle** : Le framework est ajouté à l'étape 2 de la feuille de route.
-- **Commandes** : `pnpm typecheck`, `pnpm test` (depuis la racine).
+- **Organisation** : `routes → service → (domaine + repository)`, un dossier par module dans `src/modules/` (docs/01).
+- **Assemblage** : `src/app.ts` (testable, dépendances injectées) ; serveur : `src/server.ts`.
+- **Contrat** : `GET /openapi.json` (OpenAPI 3.1, généré depuis les schémas Zod).
+- **Erreurs** : toujours `{ "error": { "code", "message", "details?" } }`.
+
+## Routes (étape 2b)
+
+| Méthode | Chemin | Accès |
+|---|---|---|
+| GET | `/health` | public |
+| GET, POST | `/api/auth/*` | Better Auth (inscription, connexion, déconnexion, session) |
+| GET | `/v1/me/restaurants` | compte connecté |
+| POST | `/v1/restaurants/{restaurantId}/devices` | propriétaire ou manager — renvoie le jeton **une seule fois** |
+| GET | `/v1/restaurants/{restaurantId}/devices` | propriétaire ou manager |
+| POST | `/v1/restaurants/{restaurantId}/devices/{deviceId}/revoke` | propriétaire ou manager |
+| GET | `/v1/device/me` | caisse (`Authorization: Bearer cxd.…`) |
+
+## Configuration (`apps/api/.env`, jamais commité)
+
+| Variable | Exemple |
+|---|---|
+| `DATABASE_URL` | `postgres://cx_owner:cx@localhost:5432/cx` |
+| `AUTH_SECRET` | 32 caractères aléatoires au moins (`openssl rand -base64 32`) |
+| `PUBLIC_URL` | `http://localhost:3000` |
+| `CORS_ORIGINS` | `http://localhost:5173,http://localhost:3001` |
+| `PORT` | `3000` |
+
+## Commandes
+
+- `pnpm --filter @cx/api dev` : lance l'API.
+- `pnpm --filter @cx/api restaurant:create "Le Bon Goût" proprio@exemple.com` : crée un restaurant pour un compte déjà inscrit.
+- `pnpm typecheck`, `pnpm test` (depuis la racine ; voir docs/11 pour la base de test).

@@ -53,6 +53,7 @@ jobs:
         run: |
           psql -h localhost -U postgres -c "create role cx_owner login password 'cx' nosuperuser nobypassrls"
           psql -h localhost -U postgres -c "create database cx_test owner cx_owner"
+          psql -h localhost -U postgres -c "create database cx_test_api owner cx_owner"
       - name: Tests (Vitest)
         run: pnpm test
       - name: Vulnérabilités critiques

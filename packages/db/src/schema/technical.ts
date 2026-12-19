@@ -32,7 +32,7 @@ export const auditLogs = pgTable(
   {
     ...baseColumns,
     actorType: text("actor_type").notNull(),
-    actorId: uuid("actor_id"),
+    actorId: text("actor_id"),
     deviceId: uuid("device_id"),
     action: text("action").notNull(),
     entity: text("entity").notNull(),
