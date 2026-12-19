@@ -17,8 +17,9 @@ Ces documents sont **la source de vérité** du projet. Le code doit s'y conform
 11. [10 — Design system](10-design-system.md)
 12. [11 — Tests et qualité](11-tests-qualite.md)
 13. [12 — Workflow Git](12-workflow-git.md)
-14. [Glossaire](glossaire.md)
-15. [Décisions d'architecture (ADR)](adr/README.md)
+14. [13 — Feuille de route du MVP](13-feuille-de-route.md)
+15. [Glossaire](glossaire.md)
+16. [Décisions d'architecture (ADR)](adr/README.md)
 
 ## Faire évoluer un document
 

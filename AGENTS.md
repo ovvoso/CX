@@ -52,5 +52,6 @@ Ce fichier est le point d'entrée obligatoire. Il s'applique à tout contributeu
 | Design system | [docs/10-design-system.md](docs/10-design-system.md) |
 | Tests et qualité | [docs/11-tests-qualite.md](docs/11-tests-qualite.md) |
 | Workflow Git | [docs/12-workflow-git.md](docs/12-workflow-git.md) |
+| Feuille de route | [docs/13-feuille-de-route.md](docs/13-feuille-de-route.md) |
 | Glossaire | [docs/glossaire.md](docs/glossaire.md) |
 | Décisions (ADR) | [docs/adr/](docs/adr/) |

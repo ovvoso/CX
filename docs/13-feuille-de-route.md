@@ -1,0 +1,30 @@
+# 13 — Feuille de route du MVP
+
+Chaque étape se termine par une PR fusionnée et une démonstration. On ne passe à l'étape suivante que lorsque la précédente est validée.
+
+```mermaid
+flowchart LR
+  E0["0 · Socle<br/>monorepo, outillage, CI"] --> E1["1 · Domaine<br/>règles d'argent + tests"]
+  E1 --> E2["2 · Base et API<br/>schéma, RLS, auth"]
+  E2 --> E3["3 · Back-office<br/>menu, personnel"]
+  E2 --> E4["4 · Caisse en ligne<br/>vente, encaissement"]
+  E4 --> E5["5 · Hors ligne<br/>SQLite, outbox, synchro"]
+  E5 --> E6["6 · Impression<br/>tickets 80 mm, tiroir"]
+  E3 & E6 --> E7["7 · Clôture et rapports"]
+  E7 --> E8["8 · Pilote<br/>installation au restaurant"]
+```
+
+| Étape | Contenu | Livrable vérifiable |
+|---|---|---|
+| **0 · Socle** | pnpm + Turborepo, TypeScript strict, Biome, dependency-cruiser, Vitest, CI GitHub Actions, paquets vides | `pnpm build`, `pnpm test`, `pnpm lint` verts en CI |
+| **1 · Domaine** | `packages/contracts` et `packages/domain` : produits, options, panier, totaux, paiements, rendu, clôture | Tests unitaires ≥ 95 % de couverture |
+| **2 · Base et API** | Schéma Drizzle, migrations, RLS, Better Auth, modules `menu`, `staff`, `devices`, `orders`, `payments` | Contrat OpenAPI publié ; tests d'isolation RLS |
+| **3 · Back-office** | Next.js : connexion, gestion du menu avec photos, personnel et PIN, enregistrement des caisses | Un manager crée le menu complet du restaurant pilote |
+| **4 · Caisse en ligne** | Tauri + React : PIN, prise de commande, encaissement espèces / Orange Money / MTN MoMo | Une vente complète en moins de 15 s |
+| **5 · Hors ligne** | SQLite local, outbox, `/sync/push` et `/sync/pull`, indicateur de synchro | Journée simulée sans réseau, zéro perte, zéro doublon |
+| **6 · Impression** | `packages/printing`, pilotes ESC/POS Windows et Android, file d'impression | Tickets imprimés sur 2 modèles d'imprimantes |
+| **7 · Clôture et rapports** | Sessions de caisse, écarts, rapports du jour | Clôture validée et rapport du jour exact |
+| **8 · Pilote** | Builds signés, installation, formation, suivi des erreurs | Le restaurant pilote vend une semaine avec CX |
+
+---
+_Dernière révision : 19/12/2026_
