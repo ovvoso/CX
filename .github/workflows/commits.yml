@@ -15,6 +15,14 @@ jobs:
           status=0
           for sha in $(git rev-list ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}); do
             git log -1 --format=%B "$sha" > /tmp/msg
+            if [ "$(git rev-list --parents -n 1 "$sha" | wc -w)" -gt 2 ]; then
+              # Commit de fusion créé par GitHub (« Merge pull request #… ») : pas de format
+              # Conventional Commits exigé, mais toujours aucune attribution d'outil.
+              if grep -qiE 'co-authored-by|generated with' /tmp/msg; then
+                echo "Commit de fusion $sha non conforme"; status=1
+              fi
+              continue
+            fi
             sh .githooks/commit-msg /tmp/msg || { echo "Commit $sha non conforme"; status=1; }
           done
           exit $status

@@ -94,10 +94,28 @@ Chaque règle est couverte par des tests (couverture 100 % à l'étape 1). Les e
 - À la clôture : total attendu par moyen de paiement, montant compté (espèces), écart, signature du responsable (PIN).
 - Remboursement = paiement négatif lié à la commande d'origine, avec motif et validation manager.
 
+## API de la caisse (étape 2c)
+
+Toutes les routes exigent le jeton d'appareil ; chaque envoi porte l'employé qui agit (`staffMemberId`) et, pour une action sensible, le manager qui la valide (`approvedBy`), après vérification de leur PIN par la caisse. Les identifiants sont créés par la caisse : renvoyer la même requête (coupure réseau) ne crée jamais de doublon.
+
+| Route | Effet | Refus possibles |
+|---|---|---|
+| `POST /v1/device/cash-sessions` | Ouvre la caisse avec un fond | `CASH_SESSION_ALREADY_OPEN` |
+| `GET /v1/device/cash-sessions/current` | Session ouverte + espèces attendues, totaux par moyen | `NO_OPEN_CASH_SESSION` |
+| `POST /v1/device/cash-sessions/{id}/movements` | Apport (`in`) ou retrait (`out`) d'espèces, avec motif | `CASH_SESSION_CLOSED` |
+| `POST /v1/device/cash-sessions/{id}/close` | Comptage, écart ; écart non nul = motif + manager | `OPEN_ORDERS_REMAIN`, `VARIANCE_REASON_REQUIRED`, `MANAGER_APPROVAL_REQUIRED` |
+| `POST /v1/device/orders` | Commande : le serveur recalcule lignes et totaux depuis le menu en base | `TOTALS_MISMATCH` (total de la caisse ≠ calcul), `UNKNOWN_PRODUCT`, erreurs du domaine (422), remise sans manager |
+| `POST /v1/device/orders/{id}/payments` | Encaisse ; la commande passe à « payée » une fois soldée | `ORDER_SETTLED`, `PAYMENT_EXCEEDS_REMAINING` |
+| `POST /v1/device/orders/{id}/refunds` | Paiement négatif, avec motif et manager, imputé à la session ouverte | `ORDER_NOT_PAID`, `REFUND_EXCEEDS_PAID` |
+| `POST /v1/device/orders/{id}/cancel` | Annule une commande ouverte sans paiement | `ORDER_SETTLED`, `ORDER_HAS_PAYMENTS` |
+
+- La commande est verrouillée pendant un encaissement : deux paiements simultanés ne peuvent pas dépasser le total.
+- Ces routes servent la caisse **en ligne**. Hors ligne, les mêmes opérations passeront par la file de synchronisation (étape 5), avec les mêmes règles.
+
 ## Sécurité
 
 - Aucun code secret mobile money n'est jamais saisi ni stocké dans CX.
 - Les futures clés d'API des opérateurs sont des secrets serveur (jamais sur la caisse).
 
 ---
-_Dernière révision : 19/12/2026 (étape 1 : règles implémentées)_
+_Dernière révision : 19/12/2026 (étape 2c : API de la caisse)_
