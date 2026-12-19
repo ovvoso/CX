@@ -38,9 +38,14 @@ const RULES: readonly Rule[] = [
     label: "sécurité",
   },
   {
-    zone: /^\.dependency-cruiser\.cjs$|^pnpm-workspace\.yaml$|^turbo\.json$/,
+    zone: /^\.dependency-cruiser\.cjs$/,
     docs: ["docs/01-architecture.md", "docs/adr/"],
     label: "architecture",
+  },
+  {
+    zone: /^pnpm-workspace\.yaml$|^turbo\.json$|^\.github\/workflows\//,
+    docs: ["docs/02-stack-technique.md", "docs/11-tests-qualite.md", "docs/adr/"],
+    label: "outillage et CI",
   },
 ];
 

@@ -19,6 +19,20 @@ jobs:
   qualite:
     name: Lint, types, architecture, tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://cx_owner:cx@localhost:5432/cx_test
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -33,6 +47,12 @@ jobs:
         run: pnpm typecheck
       - name: Règles d'architecture (dependency-cruiser)
         run: pnpm arch
+      - name: Base de test (rôle sans privilège superutilisateur, pour que la RLS s'applique)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -c "create role cx_owner login password 'cx' nosuperuser nobypassrls"
+          psql -h localhost -U postgres -c "create database cx_test owner cx_owner"
       - name: Tests (Vitest)
         run: pnpm test
       - name: Vulnérabilités critiques

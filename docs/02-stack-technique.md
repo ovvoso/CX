@@ -124,6 +124,9 @@ Vitest (unitaires et intégration), Playwright (parcours web et caisse), Testcon
 | dependency-cruiser | 18.9.1 |
 | Zod | 4.6.7 (étape 1) |
 | @vitest/coverage-v8 | 5.1.2 (étape 1) |
+| Drizzle ORM / drizzle-kit | 0.45.4 / 0.31.11 (étape 2) |
+| postgres (pilote) | 4.3.0 (étape 2) |
+| PostgreSQL (CI) | 18 |
 
 Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont figées à l'étape où elles sont ajoutées, et ce tableau est complété dans la même PR.
 
