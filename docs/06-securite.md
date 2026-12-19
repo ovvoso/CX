@@ -93,6 +93,7 @@ Enregistré pour : connexion, changement d'utilisateur, annulation, remboursemen
 ## Chaîne d'approvisionnement
 
 - Dépendances verrouillées, mises à jour par PR (Dependabot ou Renovate).
+- Les scripts d'installation des dépendances sont bloqués par défaut ; seuls les paquets listés dans `allowBuilds` (`pnpm-workspace.yaml`) peuvent en exécuter (aujourd'hui : `esbuild`). Ajouter un paquet à cette liste se justifie dans la PR.
 - Audit des vulnérabilités en CI ; une vulnérabilité critique bloque la fusion.
 - Branche `main` protégée : PR, revue et CI verte obligatoires.
 

@@ -55,6 +55,8 @@ erDiagram
     uuid restaurant_id FK
     text name
     text platform "windows | android | web"
+    smallint code "1 à 99"
+    text token_hash
     timestamptz revoked_at
   }
   STAFF_MEMBERS {
@@ -82,12 +84,15 @@ erDiagram
   }
   PRODUCT_OPTIONS {
     uuid id PK
+    uuid restaurant_id FK
     uuid product_id FK
     text name "ex. Taille"
-    boolean is_required
+    int min_choices
+    int max_choices
   }
   OPTION_CHOICES {
     uuid id PK
+    uuid restaurant_id FK
     uuid option_id FK
     text name "ex. Grand"
     bigint price_delta
@@ -98,11 +103,15 @@ erDiagram
     uuid device_id FK
     bigint opening_float
     bigint counted_cash
+    bigint expected_cash
+    bigint variance
+    uuid closed_by FK
     timestamptz opened_at
     timestamptz closed_at
   }
   CASH_MOVEMENTS {
     uuid id PK
+    uuid restaurant_id FK
     uuid cash_session_id FK
     text kind "float | in | out"
     bigint amount
@@ -115,6 +124,7 @@ erDiagram
     uuid device_id FK
     uuid staff_member_id FK
     text number "ex. 0042"
+    date business_date
     text type "dine_in | takeaway | counter"
     text status "open | paid | cancelled"
     bigint subtotal
@@ -123,27 +133,33 @@ erDiagram
   }
   ORDER_LINES {
     uuid id PK
+    uuid restaurant_id FK
     uuid order_id FK
     uuid product_id FK
     text product_name "copié"
+    bigint base_price "copié"
     bigint unit_price "copié"
     int quantity
     bigint line_total
   }
   ORDER_LINE_CHOICES {
     uuid id PK
+    uuid restaurant_id FK
     uuid order_line_id FK
     text choice_name "copié"
     bigint price_delta "copié"
   }
   PAYMENTS {
     uuid id PK
+    uuid restaurant_id FK
     uuid order_id FK
+    uuid staff_member_id FK
     text method "cash | orange_money | mtn_momo"
     bigint amount
     bigint amount_received
     bigint change_given
     text transaction_ref
+    text reason "remboursement"
   }
   AUDIT_LOGS {
     uuid id PK
@@ -156,7 +172,7 @@ erDiagram
   }
 ```
 
-Les colonnes communes (`created_at`, `updated_at`, `version`, `deleted_at`) existent sur toutes les tables mais ne sont pas répétées dans le schéma.
+Toutes les tables portent `restaurant_id`. Les colonnes communes (`created_at`, `updated_at`, `version`, et `deleted_at` pour les référentiels) ne sont pas répétées dans le schéma. Tables techniques non dessinées : `receipt_counters` (dernier numéro de ticket par caisse et par jour) et `processed_mutations` (anti-doublon de la synchro).
 
 ### Cycle de vie d'une commande
 
@@ -220,11 +236,28 @@ sequenceDiagram
 - Même modèle simplifié, plus deux tables techniques : `outbox` (mutations à envoyer) et `sync_state` (curseurs de synchronisation).
 - Voir [07 — Hors ligne et synchronisation](07-synchronisation-hors-ligne.md).
 
+## Mise en œuvre (étape 2a)
+
+Code : [`packages/db`](../packages/db). Schéma Drizzle dans `src/schema/`, migrations dans `migrations/`.
+
+| Mécanisme | Comment |
+|---|---|
+| Restaurant courant | `withRestaurant(db, restaurantId, travail)` ouvre une transaction et exécute `set_config('app.restaurant_id', …, true)` ; la valeur disparaît à la fin de la transaction. |
+| RLS | Activée **et forcée** (`FORCE ROW LEVEL SECURITY`) sur les 16 tables : même le propriétaire des tables y est soumis. Politique unique : `restaurant_id = cx_current_restaurant()` en lecture et en écriture. Sans restaurant courant, aucune ligne n'est visible. |
+| Références entre restaurants | Toutes les clés étrangères sont **composites** `(restaurant_id, id)` : impossible de pointer vers la donnée d'un autre restaurant, même si PostgreSQL vérifie les clés étrangères sans RLS. |
+| Immuabilité | Triggers : `payments`, `cash_movements`, `audit_logs`, `processed_mutations`, `order_line_choices` refusent toute modification ou suppression (`IMMUTABLE_RECORD`). Une commande payée ou annulée et ses lignes sont figées (`ORDER_SETTLED`). |
+| Cohérence | Contraintes `CHECK` : total = sous-total − remise, ligne = prix × quantité, quantité 1–999, prix ≥ 0, référence obligatoire en mobile money, motif obligatoire pour un remboursement, clôture complète (compté, attendu, écart = compté − attendu). |
+| Numéros de ticket | Uniques par restaurant et par jour (`orders_number_per_day`) ; `receipt_counters` garde le dernier numéro par caisse et par jour ; `devices.code` (1 à 99) sert de préfixe hors ligne. |
+| Montants | `bigint` en base, lus en `number` entier par Drizzle (`mode: "number"`). |
+
+Tests : `packages/db/src/database.test.ts` (isolation, références croisées, immuabilité, contraintes), sur un vrai PostgreSQL avec un rôle non superutilisateur.
+
 ## Migrations
 
+- Générées par `pnpm --filter @cx/db db:generate` à partir du schéma ; les politiques RLS et triggers sont écrits à la main dans une migration SQL dédiée (`db:custom`), relue ligne à ligne.
 - Une migration par PR qui change le schéma, relue avec attention.
 - Migrations **compatibles avec la version précédente** de l'application (ajouter avant de supprimer ; renommer en deux temps).
 - Jamais de suppression de colonne contenant des données sans sauvegarde vérifiée.
 
 ---
-_Dernière révision : 19/12/2026_
+_Dernière révision : 19/12/2026 (étape 2a : schéma, RLS, immuabilité)_

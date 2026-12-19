@@ -1,3 +1,8 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# Paquets autorisés à exécuter un script d'installation (liste blanche, docs/06).
+# esbuild : télécharge son binaire natif ; requis par drizzle-kit et Vite.
+allowBuilds:
+  esbuild: true
