@@ -25,6 +25,11 @@ export const errorResponses = {
   409: jsonContent(errorSchema, "Conflit avec l'état actuel"),
 } as const;
 
+/** Corps JSON obligatoire validé par `schema`. */
+export function body<T extends z.ZodType>(schema: T) {
+  return { content: { "application/json": { schema } }, required: true } as const;
+}
+
 export const restaurantParams = z.object({ restaurantId: z.uuid() });
 
 /** Toute erreur de validation devient un 400 VALIDATION_ERROR au format commun. */
