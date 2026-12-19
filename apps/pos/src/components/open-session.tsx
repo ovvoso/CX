@@ -1,0 +1,51 @@
+import { formatGnf } from "@cx/domain";
+import { Alert, Button, Card, Field, Input } from "@cx/ui";
+import { useState } from "react";
+import { v7 as uuidv7 } from "uuid";
+import { errorMessage } from "../lib/api.ts";
+import { useOpenCashSession } from "../lib/queries.ts";
+import { useSession } from "../lib/session.ts";
+
+/** Début de journée : on compte le fond de caisse avant la première vente. */
+export function OpenSession() {
+  const staff = useSession((state) => state.staff);
+  const open = useOpenCashSession();
+  const [value, setValue] = useState("");
+  const amount = Number(value.replace(/\D/g, ""));
+
+  return (
+    <Card className="mx-auto mt-12 flex w-full max-w-md flex-col gap-5 p-8">
+      <div>
+        <h1 className="text-2xl">Ouvrir la caisse</h1>
+        <p className="mt-1 text-ink-muted">
+          Comptez les espèces présentes dans le tiroir avant la première vente.
+        </p>
+      </div>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (staff === null) {
+            return;
+          }
+          open.mutate({ id: uuidv7(), staffMemberId: staff.id, openingFloat: amount });
+        }}
+      >
+        <Field id="opening-float" label="Fond de caisse (GNF)">
+          <Input
+            id="opening-float"
+            inputMode="numeric"
+            autoComplete="off"
+            className="text-xl tabular-nums"
+            value={value === "" ? "" : formatGnf(amount, { withCurrency: false })}
+            onChange={(event) => setValue(event.target.value)}
+          />
+        </Field>
+        <Button type="submit" size="pos" disabled={open.isPending}>
+          Ouvrir avec {formatGnf(amount)}
+        </Button>
+      </form>
+      {open.error !== null ? <Alert>{errorMessage(open.error)}</Alert> : null}
+    </Card>
+  );
+}

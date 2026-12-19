@@ -95,6 +95,18 @@ Disposition PC : catégories en haut, produits au centre, panier fixe à droite.
 |---|---|
 | ![PIN](assets/caisse/pin.png) | ![PIN bloqué](assets/caisse/pin-bloque.png) |
 
+| Vente : catégories, produits, panier | Options d'un produit |
+|---|---|
+| ![Panier](assets/caisse/panier.png) | ![Options](assets/caisse/options.png) |
+
+| Espèces : montants en un appui, monnaie à rendre | Mobile money : référence du SMS |
+|---|---|
+| ![Espèces](assets/caisse/encaissement-especes.png) | ![Mobile money](assets/caisse/encaissement-mobile.png) |
+
+| Vente terminée | Ouverture de la caisse (fond de caisse) |
+|---|---|
+| ![Vente terminée](assets/caisse/vente-terminee.png) | ![Ouverture](assets/caisse/ouverture.png) |
+
 ## Back-office (étape 3)
 
 | Connexion | Caisses |
