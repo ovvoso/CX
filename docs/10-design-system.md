@@ -1,6 +1,8 @@
 # 10 — Design system
 
-Planche de référence visuelle : logo, palette et typographie validés le 19/12/2026 (fichiers du logo dans [`assets/logo/`](assets/logo/)).
+<p align="center"><img src="assets/logo/cx-logo.svg" width="96" alt="Logo CX"></p>
+
+Identité validée le 19/12/2026. Les images de ce document sont les **références visuelles** : toute interface doit leur ressembler. Fichiers du logo (SVG) : [`assets/logo/`](assets/logo/). Source des planches : [`assets/design-system/planches.html`](assets/design-system/planches.html).
 
 ## Principes
 
@@ -12,12 +14,16 @@ Planche de référence visuelle : logo, palette et typographie validés le 19/12
 
 ## Logo
 
+![Logo CX : versions, tailles, zone de protection, interdits](assets/design-system/logo.png)
+
 - **Monogramme CX** : le C et le X tracés d'un même trait épais dans un carré arrondi.
 - Versions : couleur (fond Braise, trait blanc), sombre (fond Ardoise, X Flamme), monochrome noir (tickets).
 - Zone de protection : un quart de la largeur du logo tout autour. Taille minimale : 16 px à l'écran, 8 mm imprimé.
 - Interdits : déformer, changer les couleurs hors versions prévues, ajouter des effets (ombre, dégradé).
 
 ## Couleurs
+
+![Palette de couleurs](assets/design-system/couleurs.png)
 
 | Jeton | Valeur | Usage |
 |---|---|---|
@@ -40,6 +46,8 @@ Texte blanc sur `brand` : contraste ≈ 5,2:1 (conforme).
 
 ## Typographie
 
+![Typographie](assets/design-system/typographie.png)
+
 | Usage | Police | Graisse |
 |---|---|---|
 | Titres, logo | Space Grotesk | 600–700 |
@@ -56,12 +64,26 @@ Texte blanc sur `brand` : contraste ≈ 5,2:1 (conforme).
 
 ## Composants clés de la caisse
 
+![Composants : boutons, états, catégories, synchronisation, tuiles, pavé de rendu](assets/design-system/composants.png)
+
 - **Tuile produit** : photo, nom (2 lignes max), prix ; appui = ajout immédiat ; produit indisponible grisé et barré.
 - **Barre de catégories** : défilement horizontal, catégorie active en Braise.
 - **Panier** : à droite (PC) ou en bas (tablette portrait), lignes modifiables, total toujours visible.
 - **Bouton Encaisser** : pleine largeur, 56 px, Braise, montant affiché dedans.
 - **Pavé de paiement** : boutons de billets courants en GNF pour saisir vite le montant reçu.
 - **Indicateur de synchronisation** : discret, en haut.
+
+## Tickets 80 mm
+
+![Ticket client et ticket cuisine](assets/design-system/ticket.png)
+
+Détails d'impression : [08 — Impression et matériel](08-impression-materiel.md).
+
+## Écran de caisse de référence
+
+![Écran de caisse PC](assets/design-system/caisse.png)
+
+Disposition PC : catégories en haut, produits au centre, panier fixe à droite. Sur tablette en portrait, le panier passe en bas.
 
 ## Mise en œuvre
 

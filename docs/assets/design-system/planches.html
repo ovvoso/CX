@@ -1,0 +1,159 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box} body{margin:0;background:#E7E5E4;font-family:Inter,sans-serif;color:#1C1917}
+.board{width:1200px;background:#FAFAF9;padding:48px 56px;margin:0 0 40px}
+h2{font-family:'Space Grotesk';font-size:32px;margin:0 0 6px} .sub{color:#57534E;margin:0 0 28px;font-size:16px}
+.row{display:flex;gap:24px;align-items:stretch} .card{background:#fff;border:1px solid #E7E5E4;border-radius:20px;padding:24px;flex:1;display:flex;flex-direction:column;gap:14px}
+.card h3{margin:0;font-size:15px;font-weight:600} .stage{border-radius:14px;height:170px;display:flex;align-items:center;justify-content:center;gap:24px}
+.note{font-size:14px;color:#57534E;line-height:1.5;margin:0}
+.sw{display:flex;flex-direction:column;gap:4px;font-size:14px} .chip{height:110px;border-radius:14px;margin-bottom:6px} .sw span{font-family:'JetBrains Mono';font-size:13px} .sw small{color:#57534E;font-size:13px}
+.grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.pill{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px}
+.btn{font-family:Inter;font-weight:600;border-radius:12px;height:56px;padding:0 28px;font-size:18px;border:0;display:inline-flex;align-items:center;gap:10px}
+.tile{background:#fff;border:1px solid #E7E5E4;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}
+.ph{height:96px;border-radius:10px;background:#FFEDD5;color:#9A3412;font-size:12px;display:flex;align-items:center;justify-content:center;letter-spacing:.06em;text-transform:uppercase}
+.tn{font-weight:600;font-size:15px;line-height:1.25} .tp{font-weight:600;font-size:15px;color:#C2410C;font-variant-numeric:tabular-nums}
+.tile.off{opacity:.5} .tile.off .tn{text-decoration:line-through} .tile em{position:absolute;top:16px;left:16px;font-style:normal;background:#1C1917;color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+</style></head><body>
+
+<section class="board" id="logo">
+<h2>Logo</h2><p class="sub">Monogramme CX : le C et le X d'un même trait épais, dans un carré arrondi.</p>
+<div class="row">
+<div class="card"><h3>Principal</h3><div class="stage" style="background:#F5F5F4"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#C2410C"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg></div><p class="note">Fond Braise, trait blanc. Icône d'app, favicon, site.</p></div>
+<div class="card"><h3>Sombre</h3><div class="stage" style="background:#F5F5F4"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#1C1917"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#F97316" stroke-width="12" stroke-linecap="round"/></svg></div><p class="note">Fond Ardoise, X Flamme. Mode sombre, écran cuisine.</p></div>
+<div class="card"><h3>Monochrome</h3><div class="stage" style="background:#F5F5F4"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#000000"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg></div><p class="note">Noir pur. Tickets thermiques 80 mm, tampons.</p></div>
+<div class="card"><h3>Avec le nom</h3><div class="stage" style="background:#F5F5F4"><svg viewBox="0 0 120 120" width="64" height="64" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#C2410C"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg><span style="font-family:'Space Grotesk';font-weight:700;font-size:56px;letter-spacing:-0.03em">CX</span></div><p class="note">Logo + nom en Space Grotesk 700.</p></div>
+</div>
+<div class="row" style="margin-top:24px">
+<div class="card"><h3>Tailles</h3><div class="stage" style="background:#F5F5F4;align-items:flex-end;padding-bottom:40px"><svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#C2410C"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg><svg viewBox="0 0 120 120" width="64" height="64" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#C2410C"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg><svg viewBox="0 0 120 120" width="40" height="40" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#C2410C"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg><svg viewBox="0 0 120 120" width="24" height="24" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#C2410C"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg><svg viewBox="0 0 120 120" width="16" height="16" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#C2410C"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg></div><p class="note">96 · 64 · 40 · 24 · 16 px. Minimum : 16 px à l'écran, 8 mm imprimé.</p></div>
+<div class="card"><h3>Zone de protection</h3><div class="stage" style="background:#F5F5F4"><div style="padding:30px;outline:2px dashed #C2410C;outline-offset:0;border-radius:4px;background:repeating-linear-gradient(45deg,#FFEDD5 0 6px,#F5F5F4 6px 12px)"><svg viewBox="0 0 120 120" width="90" height="90" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#C2410C"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg></div></div><p class="note">Un quart de la largeur du logo, vide, tout autour.</p></div>
+<div class="card"><h3>À ne pas faire</h3><div class="stage" style="background:#F5F5F4;gap:28px">
+<div style="transform:scaleX(1.5)"><svg viewBox="0 0 120 120" width="56" height="56" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#C2410C"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg></div><svg viewBox="0 0 120 120" width="56" height="56" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#1D4ED8"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg><div style="filter:drop-shadow(4px 6px 4px rgba(0,0,0,.5))"><svg viewBox="0 0 120 120" width="56" height="56" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#C2410C"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg></div></div><p class="note">Ne pas déformer, ni changer les couleurs, ni ajouter d'ombre ou de dégradé.</p></div>
+</div>
+</section>
+
+<section class="board" id="couleurs">
+<h2>Couleurs</h2><p class="sub">« Braise et ardoise » : un orange chaud réservé à l'action principale, sur des neutres pierre.</p>
+<div class="grid6">
+<div class="sw"><div class="chip" style="background:#C2410C;"></div><b>Braise · brand</b><span>#C2410C</span><small>Action principale</small></div>
+<div class="sw"><div class="chip" style="background:#9A3412;"></div><b>Braise foncé · brand-hover</b><span>#9A3412</span><small>Survol, appui</small></div>
+<div class="sw"><div class="chip" style="background:#F97316;"></div><b>Flamme · brand-bright</b><span>#F97316</span><small>Accent sur fond sombre</small></div>
+<div class="sw"><div class="chip" style="background:#1C1917;"></div><b>Ardoise · ink</b><span>#1C1917</span><small>Texte, fond sombre</small></div>
+<div class="sw"><div class="chip" style="background:#57534E;"></div><b>Pierre · ink-muted</b><span>#57534E</span><small>Texte secondaire</small></div>
+<div class="sw"><div class="chip" style="background:#E7E5E4;"></div><b>Sable · border</b><span>#E7E5E4</span><small>Bordures</small></div>
+<div class="sw"><div class="chip" style="background:#FFFFFF;border:1px solid #E7E5E4;"></div><b>Blanc · surface</b><span>#FFFFFF</span><small>Cartes, panneaux</small></div>
+<div class="sw"><div class="chip" style="background:#FAFAF9;border:1px solid #E7E5E4;"></div><b>Craie · background</b><span>#FAFAF9</span><small>Fond de page</small></div>
+<div class="sw"><div class="chip" style="background:#15803D;"></div><b>Succès · success</b><span>#15803D</span><small>Payé, réussi</small></div>
+<div class="sw"><div class="chip" style="background:#B45309;"></div><b>Attention · warning</b><span>#B45309</span><small>En préparation</small></div>
+<div class="sw"><div class="chip" style="background:#B91C1C;"></div><b>Danger · danger</b><span>#B91C1C</span><small>Annulé, erreur</small></div>
+<div class="sw"><div class="chip" style="background:#1D4ED8;"></div><b>Info · info</b><span>#1D4ED8</span><small>Information</small></div>
+</div>
+<div class="row" style="margin-top:28px">
+<div class="card"><h3>Contrastes vérifiés</h3><div style="display:flex;gap:12px;flex-wrap:wrap">
+<span class="pill" style="background:#C2410C;color:#fff">Blanc sur Braise 5,2:1 ✓</span>
+<span class="pill" style="background:#1C1917;color:#fff">Blanc sur Ardoise 17:1 ✓</span>
+<span class="pill" style="background:#FAFAF9;color:#57534E;border:1px solid #E7E5E4">Pierre sur Craie 7,4:1 ✓</span>
+<span class="pill" style="background:#1C1917;color:#F97316">Flamme sur Ardoise 6,5:1 ✓</span>
+</div><p class="note">Règle : tout texte ≥ 4,5:1. La Flamme ne s'utilise jamais pour du texte sur fond clair.</p></div>
+</div>
+</section>
+
+<section class="board" id="typographie">
+<h2>Typographie</h2><p class="sub">Space Grotesk pour les titres, Inter pour toute l'interface.</p>
+<div class="row">
+<div class="card" style="flex:1.2"><h3>Space Grotesk — titres</h3>
+<div style="font-family:'Space Grotesk';font-weight:700;font-size:48px;line-height:1.05">Ventes du jour</div>
+<div style="font-family:'Space Grotesk';font-weight:600;font-size:30px">Menu et catégories</div>
+<div style="font-family:'Space Grotesk';font-weight:600;font-size:20px">Session de caisse</div>
+<p class="note">Graisses 600–700. Titres de pages, logo, grands chiffres de rapports.</p></div>
+<div class="card"><h3>Inter — interface</h3>
+<div style="font-size:18px">Texte de caisse, 18 px</div>
+<div style="font-size:16px">Texte du back-office, 16 px</div>
+<div style="font-size:14px;color:#57534E">Texte secondaire, 14 px</div>
+<div style="font-size:12px;color:#57534E;text-transform:uppercase;letter-spacing:.08em;font-weight:600">Étiquette, 12 px</div>
+<p class="note">Graisses 400 · 500 · 600.</p></div>
+<div class="card"><h3>Montants</h3>
+<div class="num" style="font-size:40px;font-weight:700">125 000 GNF</div>
+<div class="num" style="font-size:20px;font-weight:600;display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span>35 000</span><span>8 000</span><span>110 000</span></div>
+<p class="note">Inter, chiffres tabulaires : les montants s'alignent parfaitement. Séparateur de milliers : espace.</p></div>
+</div>
+<div class="card" style="margin-top:24px"><h3>Échelle (px)</h3><div style="display:flex;align-items:baseline;gap:22px;flex-wrap:wrap">
+<span style="font-size:12px">12</span><span style="font-size:14px">14</span><span style="font-size:16px">16</span><span style="font-size:18px">18</span><span style="font-size:20px">20</span><span style="font-size:24px">24</span><span style="font-size:30px">30</span><span style="font-size:36px">36</span><span style="font-size:48px;font-family:'Space Grotesk';font-weight:700">48</span></div>
+<p class="note">Espacements : multiples de 4 px (4, 8, 12, 16, 24, 32, 48, 64). Rayons : 8 px champs · 12 px boutons · 16–20 px cartes.</p></div>
+</section>
+
+<section class="board" id="composants">
+<h2>Composants</h2><p class="sub">Pensés pour le tactile : 48 px minimum, 56 px pour les boutons de caisse.</p>
+<div class="row">
+<div class="card"><h3>Boutons</h3>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<button class="btn" style="background:#C2410C;color:#fff">Encaisser 126 000 GNF</button>
+<button class="btn" style="background:#fff;color:#1C1917;border:1px solid #D6D3D1">Mettre en attente</button>
+<button class="btn" style="background:#fff;color:#B91C1C;border:1px solid #FCA5A5">Annuler</button>
+<button class="btn" style="background:#C2410C;color:#fff;opacity:.4">Désactivé</button>
+</div>
+<p class="note">Un seul bouton Braise par écran : l'action principale.</p></div>
+</div>
+<div class="row" style="margin-top:24px">
+<div class="card"><h3>États de commande</h3><div style="display:flex;gap:10px;flex-wrap:wrap">
+<span class="pill" style="background:#DCFCE7;color:#15803D">✓ Payée</span>
+<span class="pill" style="background:#FEF3C7;color:#B45309">● En préparation</span>
+<span class="pill" style="background:#FEE2E2;color:#B91C1C">✕ Annulée</span>
+<span class="pill" style="background:#DBEAFE;color:#1D4ED8">i En attente</span>
+</div><p class="note">Toujours un symbole en plus de la couleur.</p></div>
+<div class="card"><h3>Catégories</h3><div style="display:flex;gap:10px;flex-wrap:wrap">
+<span class="pill" style="background:#C2410C;color:#fff;padding:12px 18px">Burgers</span>
+<span class="pill" style="background:#fff;border:1px solid #E7E5E4;padding:12px 18px">Shawarma</span>
+<span class="pill" style="background:#fff;border:1px solid #E7E5E4;padding:12px 18px">Sandwichs</span>
+<span class="pill" style="background:#fff;border:1px solid #E7E5E4;padding:12px 18px">Boissons</span>
+</div><p class="note">Catégorie active en Braise ; défilement horizontal.</p></div>
+<div class="card"><h3>Synchronisation</h3><div style="display:flex;flex-direction:column;gap:10px">
+<span class="pill" style="background:#F5F5F4;color:#15803D">● En ligne</span>
+<span class="pill" style="background:#F5F5F4;color:#B45309">● Hors ligne · 12 en attente</span>
+<span class="pill" style="background:#F5F5F4;color:#1D4ED8">↻ Synchronisation…</span>
+</div></div>
+</div>
+<div class="row" style="margin-top:24px">
+<div class="card"><h3>Tuiles produits</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+<div class="tile"><div class="ph">photo</div><div class="tn">Burger classique</div><div class="tp">35 000 GNF</div></div><div class="tile"><div class="ph">photo</div><div class="tn">Shawarma poulet</div><div class="tp">30 000 GNF</div></div><div class="tile"><div class="ph">photo</div><div class="tn">Jus de bissap</div><div class="tp">8 000 GNF</div></div><div class="tile off"><div class="ph">photo</div><div class="tn">Pizza reine</div><div class="tp">60 000 GNF</div><em>Indisponible</em></div>
+</div><p class="note">Photo, nom (2 lignes max), prix. Un appui = ajout au panier. Produit indisponible : grisé et barré.</p></div>
+<div class="card" style="flex:.7"><h3>Pavé de rendu (espèces)</h3>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+<button class="btn" style="height:52px;padding:0;justify-content:center;font-size:16px;background:#fff;border:1px solid #D6D3D1;color:#1C1917">5 000</button><button class="btn" style="height:52px;padding:0;justify-content:center;font-size:16px;background:#fff;border:1px solid #D6D3D1;color:#1C1917">10 000</button><button class="btn" style="height:52px;padding:0;justify-content:center;font-size:16px;background:#fff;border:1px solid #D6D3D1;color:#1C1917">20 000</button><button class="btn" style="height:52px;padding:0;justify-content:center;font-size:16px;background:#fff;border:1px solid #D6D3D1;color:#1C1917">50 000</button><button class="btn" style="height:52px;padding:0;justify-content:center;font-size:16px;background:#fff;border:1px solid #D6D3D1;color:#1C1917">100 000</button><button class="btn" style="height:52px;padding:0;justify-content:center;font-size:16px;background:#fff;border:1px solid #D6D3D1;color:#1C1917">200 000</button>
+</div>
+<div class="num" style="display:flex;justify-content:space-between;font-size:18px"><span>Reçu 200 000 · À payer 126 000</span></div><div class="num" style="display:flex;justify-content:space-between;font-size:20px"><span>Rendu</span><b style="color:#15803D">74 000 GNF</b></div>
+</div>
+</div>
+</section>
+
+<section class="board" id="caisse" style="padding:32px">
+<h2>Écran de caisse (PC, 1366 × 768)</h2><p class="sub">Le design system appliqué : catégories en haut, produits au centre, panier toujours visible à droite.</p>
+<div style="background:#FAFAF9;border:1px solid #D6D3D1;border-radius:16px;overflow:hidden;height:640px;display:flex;flex-direction:column">
+<div style="height:60px;background:#1C1917;color:#fff;display:flex;align-items:center;gap:14px;padding:0 20px"><svg viewBox="0 0 120 120" width="34" height="34" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#C2410C"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg><b style="font-family:'Space Grotesk';font-size:20px">[Nom du restaurant]</b><span style="flex:1"></span><span class="pill" style="background:#292524;color:#4ADE80;font-size:13px">● En ligne</span><span style="font-size:14px;color:#D6D3D1">Caissier : Aminata</span><span style="font-size:14px;color:#D6D3D1">14:32</span></div>
+<div style="flex:1;display:flex;min-height:0">
+<div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;gap:10px">
+<span class="pill" style="background:#C2410C;color:#fff;padding:12px 20px">Tout</span><span class="pill" style="background:#fff;border:1px solid #E7E5E4;padding:12px 20px">Burgers</span><span class="pill" style="background:#fff;border:1px solid #E7E5E4;padding:12px 20px">Shawarma</span><span class="pill" style="background:#fff;border:1px solid #E7E5E4;padding:12px 20px">Sandwichs</span><span class="pill" style="background:#fff;border:1px solid #E7E5E4;padding:12px 20px">Accompagnements</span><span class="pill" style="background:#fff;border:1px solid #E7E5E4;padding:12px 20px">Boissons</span></div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px"><div class="tile"><div class="ph">photo</div><div class="tn">Burger classique</div><div class="tp">35 000 GNF</div></div><div class="tile"><div class="ph">photo</div><div class="tn">Cheese burger</div><div class="tp">40 000 GNF</div></div><div class="tile"><div class="ph">photo</div><div class="tn">Double burger</div><div class="tp">55 000 GNF</div></div><div class="tile"><div class="ph">photo</div><div class="tn">Shawarma poulet</div><div class="tp">30 000 GNF</div></div><div class="tile"><div class="ph">photo</div><div class="tn">Shawarma viande</div><div class="tp">35 000 GNF</div></div><div class="tile"><div class="ph">photo</div><div class="tn">Sandwich thon</div><div class="tp">20 000 GNF</div></div><div class="tile"><div class="ph">photo</div><div class="tn">Frites</div><div class="tp">10 000 GNF</div></div><div class="tile"><div class="ph">photo</div><div class="tn">Jus de bissap</div><div class="tp">8 000 GNF</div></div><div class="tile off"><div class="ph">photo</div><div class="tn">Pizza reine</div><div class="tp">60 000 GNF</div><em>Indisponible</em></div><div class="tile"><div class="ph">photo</div><div class="tn">Burger poulet</div><div class="tp">38 000 GNF</div></div></div>
+</div>
+<div style="width:360px;background:#fff;border-left:1px solid #E7E5E4;display:flex;flex-direction:column">
+<div style="padding:16px 20px;border-bottom:1px solid #E7E5E4;display:flex;justify-content:space-between;align-items:center"><b style="font-family:'Space Grotesk';font-size:20px">Commande n° 0042</b><span class="pill" style="background:#F5F5F4;font-size:13px">À emporter</span></div>
+<div style="flex:1;padding:8px 20px;display:flex;flex-direction:column">
+<div class="num" style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #F5F5F4;font-size:16px"><span><b>2×</b> Cheese burger<br><small style="color:#57534E">Grand · sans oignon</small></span><b>80 000</b></div><div class="num" style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #F5F5F4;font-size:16px"><span><b>1×</b> Shawarma poulet<br><small style="color:#57534E"></small></span><b>30 000</b></div><div class="num" style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #F5F5F4;font-size:16px"><span><b>2×</b> Jus de bissap<br><small style="color:#57534E"></small></span><b>16 000</b></div>
+</div>
+<div style="padding:16px 20px;border-top:1px solid #E7E5E4;display:flex;flex-direction:column;gap:12px">
+<div class="num" style="display:flex;justify-content:space-between;font-size:22px;font-weight:700"><span>Total</span><span>126 000 GNF</span></div>
+<div style="display:flex;gap:10px"><button class="btn" style="flex:1;justify-content:center;background:#fff;border:1px solid #D6D3D1;color:#1C1917;font-size:16px">En attente</button><button class="btn" style="flex:1;justify-content:center;background:#fff;border:1px solid #FCA5A5;color:#B91C1C;font-size:16px">Vider</button></div>
+<button class="btn" style="width:100%;justify-content:center;background:#C2410C;color:#fff;height:64px;font-size:20px">Encaisser 126 000 GNF</button>
+</div></div></div></div>
+</section>
+
+<section class="board" id="ticket" style="width:900px">
+<h2>Tickets 80 mm</h2><p class="sub">Logo monochrome, police à chasse fixe, 48 caractères par ligne.</p>
+<div class="row" style="align-items:flex-start">
+<div style="width:330px;background:#fff;padding:22px 18px;font-family:JetBrains Mono;font-size:12.5px;line-height:1.55;box-shadow:0 2px 10px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:2px"><div style="align-self:center"><svg viewBox="0 0 120 120" width="44" height="44" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#000"/><path d="M66 40.5 A26 26 0 1 0 66 79.5" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M73 47 L97 73 M97 47 L73 73" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/></svg></div><div style="text-align:center;font-weight:700;font-size:15px">[NOM DU RESTAURANT]</div><div style="text-align:center">Kaloum, Conakry · [TÉLÉPHONE]</div><div style="border-top:1.5px dashed #000;margin:6px 0"></div><div style="display:flex;justify-content:space-between"><span>N° 0042 · À emporter</span><span>19/12 14:32</span></div><div style="border-top:1.5px dashed #000;margin:6px 0"></div><div style="display:flex;justify-content:space-between"><span>2 Cheese burger</span><span>80 000</span></div><div style="padding-left:16px">Grand · sans oignon</div><div style="display:flex;justify-content:space-between"><span>1 Shawarma poulet</span><span>30 000</span></div><div style="display:flex;justify-content:space-between"><span>2 Jus de bissap</span><span>16 000</span></div><div style="border-top:1.5px dashed #000;margin:6px 0"></div><div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px"><span>TOTAL</span><span>126 000 GNF</span></div><div style="display:flex;justify-content:space-between"><span>Espèces reçues</span><span>200 000</span></div><div style="display:flex;justify-content:space-between"><span>Rendu</span><span>74 000</span></div><div style="border-top:1.5px dashed #000;margin:6px 0"></div><div style="text-align:center">Caissier : Aminata</div><div style="text-align:center">Merci et à bientôt !</div></div><div style="width:330px;background:#fff;padding:22px 18px;font-family:JetBrains Mono;font-size:12.5px;line-height:1.55;box-shadow:0 2px 10px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:2px"><div style="text-align:center;font-weight:700;font-size:15px">CUISINE</div><div style="text-align:center;font-weight:700;font-size:44px;line-height:1.1">0042</div><div style="text-align:center">À EMPORTER · 14:32</div><div style="border-top:1.5px dashed #000;margin:6px 0"></div><div style="font-weight:700;font-size:16px">2 × CHEESE BURGER</div><div style="font-weight:700;padding-left:16px">› Grand</div><div style="font-weight:700;padding-left:16px">› SANS OIGNON</div><div style="font-weight:700;font-size:16px;margin-top:6px">1 × SHAWARMA POULET</div><div style="font-weight:700;font-size:16px;margin-top:6px">2 × JUS DE BISSAP</div><div style="border-top:1.5px dashed #000;margin:6px 0"></div><div style="text-align:center">Sans prix · options en gras</div></div>
+</div>
+</section>
+</body></html>
