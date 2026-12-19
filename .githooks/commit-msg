@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuse les mentions de co-auteur et les lignes générées automatiquement.
+if grep -qiE '^(co-authored-by|generated[- ]with|.*-session):' "$1" || grep -qiE 'generated with' "$1"; then
+  echo "Commit refusé : pas de trailer Co-Authored-By ni de ligne « Generated with » (voir AGENTS.md)." >&2
+  exit 1
+fi
+if ! head -n1 "$1" | grep -qE '^(feat|fix|docs|refactor|test|chore|perf|build|ci|revert)(\([a-z0-9-]+\))?!?: .+'; then
+  echo "Commit refusé : format Conventional Commits attendu, ex. « feat(pos): ajouter le rendu monnaie »." >&2
+  exit 1
+fi

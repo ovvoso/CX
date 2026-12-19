@@ -1,0 +1,73 @@
+# 10 — Design system
+
+Planche de référence visuelle : logo, palette et typographie validés le 19/12/2026 (fichiers du logo dans [`assets/logo/`](assets/logo/)).
+
+## Principes
+
+1. **Lisible en plein rush** : gros textes, contrastes forts, peu d'éléments par écran.
+2. **Peu de clics** : l'action principale est toujours visible et toujours au même endroit.
+3. **Tactile d'abord** : zones de toucher d'au moins **48 px** (56 px pour les boutons de caisse).
+4. **Une seule couleur d'action** : l'orange Braise est réservé aux actions principales (Encaisser, Valider).
+5. **Accessible** : contraste texte ≥ 4,5:1 ; l'état ne passe jamais par la couleur seule (icône ou texte en plus).
+
+## Logo
+
+- **Monogramme CX** : le C et le X tracés d'un même trait épais dans un carré arrondi.
+- Versions : couleur (fond Braise, trait blanc), sombre (fond Ardoise, X Flamme), monochrome noir (tickets).
+- Zone de protection : un quart de la largeur du logo tout autour. Taille minimale : 16 px à l'écran, 8 mm imprimé.
+- Interdits : déformer, changer les couleurs hors versions prévues, ajouter des effets (ombre, dégradé).
+
+## Couleurs
+
+| Jeton | Valeur | Usage |
+|---|---|---|
+| `brand` (Braise) | `#C2410C` | Action principale, éléments de marque |
+| `brand-hover` | `#9A3412` | Survol / appui de l'action principale |
+| `brand-bright` (Flamme) | `#F97316` | Accent sur fond sombre uniquement |
+| `ink` (Ardoise) | `#1C1917` | Texte principal, fond du mode sombre |
+| `ink-muted` (Pierre) | `#57534E` | Texte secondaire |
+| `border` (Sable) | `#E7E5E4` | Bordures, séparateurs |
+| `surface` | `#FFFFFF` | Cartes, panneaux |
+| `background` (Craie) | `#FAFAF9` | Fond de page |
+| `success` | `#15803D` | Payé, réussi |
+| `warning` | `#B45309` | En préparation, attention |
+| `danger` | `#B91C1C` | Annulé, erreur, suppression |
+| `info` | `#1D4ED8` | Information |
+
+Texte blanc sur `brand` : contraste ≈ 5,2:1 (conforme).
+
+**Mode sombre** : prévu dès le départ pour l'écran cuisine et les caisses en environnement sombre (jetons inversés, `brand-bright` pour les actions).
+
+## Typographie
+
+| Usage | Police | Graisse |
+|---|---|---|
+| Titres, logo | Space Grotesk | 600–700 |
+| Interface, textes | Inter | 400–600 |
+| Montants | Inter, chiffres tabulaires (`tabular-nums`) | 600 |
+
+Échelle (px) : 12, 14, 16, 18, 20, 24, 30, 36, 48. Texte courant : 16 px (back-office), 18 px (caisse). Polices embarquées localement (la caisse fonctionne hors ligne).
+
+## Espacements, rayons, ombres
+
+- Espacements : multiples de 4 px (4, 8, 12, 16, 24, 32, 48, 64).
+- Rayons : 8 px (champs), 12 px (boutons), 16–20 px (cartes).
+- Ombres : très légères, uniquement pour les éléments flottants (menus, fenêtres).
+
+## Composants clés de la caisse
+
+- **Tuile produit** : photo, nom (2 lignes max), prix ; appui = ajout immédiat ; produit indisponible grisé et barré.
+- **Barre de catégories** : défilement horizontal, catégorie active en Braise.
+- **Panier** : à droite (PC) ou en bas (tablette portrait), lignes modifiables, total toujours visible.
+- **Bouton Encaisser** : pleine largeur, 56 px, Braise, montant affiché dedans.
+- **Pavé de paiement** : boutons de billets courants en GNF pour saisir vite le montant reçu.
+- **Indicateur de synchronisation** : discret, en haut.
+
+## Mise en œuvre
+
+- Jetons définis une seule fois dans `packages/ui` (variables CSS + thème Tailwind).
+- Composants shadcn/ui adaptés à ces jetons ; aucune couleur en dur dans les apps.
+- Icônes Lucide, trait de 2 px.
+
+---
+_Dernière révision : 19/12/2026_
