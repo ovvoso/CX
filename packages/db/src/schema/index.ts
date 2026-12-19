@@ -1,3 +1,4 @@
+export * from "./auth.ts";
 export * from "./enums.ts";
 export * from "./menu.ts";
 export * from "./restaurants.ts";
