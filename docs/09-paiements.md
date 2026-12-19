@@ -64,11 +64,29 @@ flowchart LR
 
 ## Règles de calcul
 
-- Montants en **entiers** (`bigint`), en GNF, sans décimales.
+- Montants en **entiers**, en GNF, sans décimales : `bigint` en base ; en TypeScript, `number` entier sûr (≤ 2^53 − 1, vérifié par `amountSchema`), ce qui reste transportable en JSON.
 - Tous les calculs (sous-total, options, remise, total, rendu) sont dans `packages/domain`, testés de façon exhaustive.
 - Arrondis : aucun en GNF. Le jour où une devise à décimales est ajoutée, on stocke en plus petite unité (centimes) et la règle d'arrondi est définie par ADR.
 - Une commande est `paid` quand la somme des paiements = total. Le rendu n'existe que pour les espèces.
 - Affichage : séparateur de milliers par espace insécable, suffixe `GNF` (`125 000 GNF`).
+
+## Règles implémentées (`packages/domain`)
+
+| Règle | Fonction | Exemple |
+|---|---|---|
+| Prix unitaire = prix de base + suppléments (jamais négatif) ; nom et prix copiés | `buildOrderLine` | Cheese burger 40 000 + Grand 5 000 + Fromage 3 000 = 48 000 |
+| Options : nombre de choix entre min et max, pas de doublon ni de choix inconnu | `buildOrderLine` | Taille : exactement 1 choix |
+| Remise en montant plafonnée au sous-total | `computeOrderTotals` | 5 000 sur 3 000 → total 0 |
+| Remise en pourcentage arrondie au franc inférieur | `computeOrderTotals` | 10 % de 35 005 → 3 500 |
+| Espèces : imputé = min(reçu, reste) ; rendu = reçu − imputé | `recordPayment` | reste 126 000, reçu 200 000 → rendu 74 000 |
+| Mobile money : montant ≤ reste à payer, référence obligatoire | `recordPayment` | pas de rendu possible |
+| Pas de paiement sur une commande soldée | `recordPayment` | erreur `ORDER_ALREADY_SETTLED` |
+| Remboursement négatif, ≤ net encaissé, avec motif | `createRefund` | −20 000 « Produit manquant » |
+| Espèces attendues = fond + espèces nettes + apports − retraits | `summarizeCashSession` | 50 000 + 116 000 + 20 000 − 15 000 = 171 000 |
+| Écart de caisse = compté − attendu ; motif obligatoire si ≠ 0 | `closeCashSession` | manque de 1 000 → motif exigé |
+| Affichage « 125 000 GNF » (espace insécable ; espace simple pour les tickets) | `formatGnf` | |
+
+Chaque règle est couverte par des tests (couverture 100 % à l'étape 1). Les erreurs ont un code stable (`DomainError.code`) que l'API renverra tel quel.
 
 ## Caisse et contrôle
 
@@ -82,4 +100,4 @@ flowchart LR
 - Les futures clés d'API des opérateurs sont des secrets serveur (jamais sur la caisse).
 
 ---
-_Dernière révision : 19/12/2026_
+_Dernière révision : 19/12/2026 (étape 1 : règles implémentées)_

@@ -6,7 +6,7 @@
 2. **Chaque table métier porte `restaurant_id`** (non nul, indexé).
 3. **Row-Level Security (RLS)** activée sur toutes les tables métier, en plus du filtrage applicatif : deux barrières.
 4. **Identifiants UUIDv7**, générés par le client si besoin (la caisse crée des commandes hors ligne).
-5. **Montants en `bigint`**, en unité entière de la monnaie (GNF n'a pas de décimales). Chaque montant est accompagné de la devise au niveau du restaurant.
+5. **Montants en `bigint`**, en unité entière de la monnaie (GNF n'a pas de décimales). Côté TypeScript, ils circulent en `number` entier sûr (voir [09 — Paiements](09-paiements.md)). Chaque montant est accompagné de la devise au niveau du restaurant.
 6. **Immutabilité** des ventes validées, paiements et mouvements de caisse : aucune mise à jour ni suppression ; correction par écriture inverse.
 7. **Migrations** versionnées (drizzle-kit), jamais de modification manuelle en production.
 

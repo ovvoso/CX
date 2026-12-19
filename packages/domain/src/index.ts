@@ -1,7 +1,12 @@
 /**
- * @cx/domain — Règles métier pures : totaux, options, remises, paiements, rendu, clôture.
+ * @cx/domain — Règles métier pures de CX : lignes de commande, totaux, paiements, clôture.
  *
- * Vide à l'étape 0 (socle). Le contenu arrive aux étapes suivantes de
- * docs/13-feuille-de-route.md.
+ * Aucun accès réseau, base, disque ou horloge : tout est passé en paramètre, ce qui rend
+ * chaque règle testable seule et réutilisable telle quelle par l'API et la caisse.
  */
-export {};
+export * from "./cash-session.ts";
+export * from "./errors.ts";
+export * from "./money.ts";
+export * from "./order-line.ts";
+export * from "./payments.ts";
+export * from "./totals.ts";

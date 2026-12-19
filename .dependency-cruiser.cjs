@@ -23,14 +23,14 @@ module.exports = {
       name: "contracts-zod-uniquement",
       severity: "error",
       comment: "packages/contracts ne dépend que de zod.",
-      from: { path: "^packages/contracts/" },
+      from: { path: "^packages/contracts/src/", pathNot: "\\.test(-utils)?\\.ts$" },
       to: { pathNot: ["^packages/contracts/", "node_modules/zod/"] },
     },
     {
       name: "domain-pur",
       severity: "error",
       comment: "packages/domain ne dépend que de contracts (aucun I/O, aucune bibliothèque).",
-      from: { path: "^packages/domain/" },
+      from: { path: "^packages/domain/src/", pathNot: "\\.test(-utils)?\\.ts$" },
       to: { pathNot: ["^packages/(domain|contracts)/", "node_modules/zod/"] },
     },
     {
