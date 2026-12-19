@@ -20,7 +20,7 @@ flowchart LR
 | **1 · Domaine** ✅ terminé (PR 2) | `packages/contracts` et `packages/domain` : produits, options, panier, totaux, paiements, rendu, clôture | Tests unitaires ≥ 95 % de couverture |
 | **2 · Base et API** ✅ terminé (PR 3 à 6) | Schéma Drizzle, migrations, RLS, Better Auth, modules `menu`, `staff`, `devices`, `orders`, `payments` | Contrat OpenAPI publié ; tests d'isolation RLS |
 | **3 · Back-office** ✅ terminé (PR 8 à 11 : connexion et caisses, menu, personnel, photos des produits) | Next.js : connexion, gestion du menu avec photos, personnel et PIN, enregistrement des caisses | Un manager crée le menu complet du restaurant pilote |
-| **4 · Caisse en ligne** (en cours : 4a activation et PIN ✅, 4b vente et encaissement ✅, 4c application Tauri) | Tauri + React : PIN, prise de commande, encaissement espèces / Orange Money / MTN MoMo | Une vente complète en moins de 15 s |
+| **4 · Caisse en ligne** (en cours : 4a activation et PIN ✅, 4b vente et encaissement ✅, 4c application Tauri Windows ✅ ; Android ensuite) | Tauri + React : PIN, prise de commande, encaissement espèces / Orange Money / MTN MoMo | Une vente complète en moins de 15 s |
 | **5 · Hors ligne** | SQLite local, outbox, `/sync/push` et `/sync/pull`, indicateur de synchro | Journée simulée sans réseau, zéro perte, zéro doublon |
 | **6 · Impression** | `packages/printing`, pilotes ESC/POS Windows et Android, file d'impression | Tickets imprimés sur 2 modèles d'imprimantes |
 | **7 · Clôture et rapports** | Sessions de caisse, écarts, rapports du jour | Clôture validée et rapport du jour exact |

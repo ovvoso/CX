@@ -101,7 +101,9 @@ Enregistré pour : connexion, changement d'utilisateur, annulation, remboursemen
 
 - Mises à jour signées (Tauri updater) ; refuser une mise à jour non signée.
 - Permissions Tauri minimales (liste blanche).
-- Base SQLite dans le dossier applicatif ; jeton d'appareil dans le coffre du système. En mode navigateur (PWA de secours, développement), le jeton reste dans le stockage local du navigateur : ce mode ne sert qu'en dépannage.
+- Base SQLite dans le dossier applicatif ; jeton d'appareil dans le coffre du système. Sous Windows, c'est le Gestionnaire d'identification (service `cx-caisse`) ; sous Android, un fichier du dossier privé de l'application, que les autres applications ne peuvent pas lire. Le code natif refuse d'enregistrer ce qui n'a pas la forme d'un jeton. En mode navigateur (PWA de secours, développement), le jeton reste dans le stockage local du navigateur : ce mode ne sert qu'en dépannage.
+- L'interface n'a accès qu'aux trois commandes du coffre (lire, écrire, effacer) et aux permissions `core:default` : ni fichiers, ni shell, ni réseau natif.
+- CSP de la fenêtre : scripts et styles de l'application seulement ; appels réseau vers l'API en HTTPS (et `localhost:3000` pour le développement) ; images en HTTPS (photos des produits).
 - Un jeton refusé par l'API (caisse révoquée) est effacé et la caisse revient à l'écran d'activation.
 - Un appareil perdu ou volé est révoqué depuis le back-office.
 

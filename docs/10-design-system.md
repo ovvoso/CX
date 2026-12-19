@@ -107,6 +107,10 @@ Disposition PC : catégories en haut, produits au centre, panier fixe à droite.
 |---|---|
 | ![Vente terminée](assets/caisse/vente-terminee.png) | ![Ouverture](assets/caisse/ouverture.png) |
 
+Application installée (Tauri, ici relancée après activation : le jeton est relu dans le coffre du système, la caisse ouvre directement sur le choix de l'employé) :
+
+![Application native](assets/caisse/application-native.png)
+
 ## Back-office (étape 3)
 
 | Connexion | Caisses |

@@ -10,7 +10,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@cx/contracts": "workspace:*",
@@ -21,6 +22,7 @@
     "@cx/ui": "workspace:*",
     "@tanstack/react-query": "5.108.9",
     "@tanstack/react-router": "1.171.0",
+    "@tauri-apps/api": "2.13.0",
     "hash-wasm": "4.13.0",
     "lucide-react": "1.94.0",
     "react": "19.3.1",
@@ -32,6 +34,7 @@
   "devDependencies": {
     "@cx/config": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
+    "@tauri-apps/cli": "2.13.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",

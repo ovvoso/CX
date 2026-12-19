@@ -5,13 +5,13 @@ import { createRoot } from "react-dom/client";
 import "./app.css";
 import { ApiClientError } from "./lib/api.ts";
 import { useSession } from "./lib/session.ts";
-import { browserVault } from "./lib/vault.ts";
+import { deviceVault } from "./lib/vault.ts";
 import { router } from "./router.tsx";
 
 /** Caisse révoquée ou jeton refusé : retour à l'activation. */
 async function onError(error: unknown) {
   if (error instanceof ApiClientError && error.status === 401) {
-    await browserVault.clear();
+    await deviceVault.clear();
     useSession.getState().deactivate();
     await router.navigate({ to: "/activation" });
   }
@@ -29,7 +29,7 @@ const queryClient = new QueryClient({
 });
 
 async function start() {
-  const token = await browserVault.read();
+  const token = await deviceVault.read();
   const { device } = useSession.getState();
   if (token !== null && device !== null) {
     useSession.getState().activate(token, device);
