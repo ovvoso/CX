@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false
       - name: Vérifier l'impact sur la documentation
         env:
           BODY: ${{ github.event.pull_request.body }}
