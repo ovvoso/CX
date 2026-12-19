@@ -1,7 +1,10 @@
 /**
- * @cx/contracts — Schémas Zod partagés : entrées/sorties de l'API et événements de synchronisation.
- *
- * Vide à l'étape 0 (socle). Le contenu arrive aux étapes suivantes de
- * docs/13-feuille-de-route.md.
+ * @cx/contracts — Schémas Zod partagés : une seule définition par concept, d'où sont déduits
+ * la validation, les types TypeScript et (plus tard) le contrat OpenAPI.
  */
-export {};
+export * from "./cash-session.ts";
+export * from "./ids.ts";
+export * from "./menu.ts";
+export * from "./money.ts";
+export * from "./order.ts";
+export * from "./payment.ts";
