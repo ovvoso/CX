@@ -85,11 +85,23 @@ Détails d'impression : [08 — Impression et matériel](08-impression-materiel.
 
 Disposition PC : catégories en haut, produits au centre, panier fixe à droite. Sur tablette en portrait, le panier passe en bas.
 
+## Back-office (étape 3)
+
+| Connexion | Caisses |
+|---|---|
+| ![Écran de connexion](assets/back-office/connexion.png) | ![Gestion des caisses](assets/back-office/caisses.png) |
+
+| Accueil du restaurant | Code d'activation d'une caisse (montré une seule fois) |
+|---|---|
+| ![Accueil](assets/back-office/accueil.png) | ![Code d'activation](assets/back-office/caisses-code.png) |
+
 ## Mise en œuvre
 
-- Jetons définis une seule fois dans `packages/ui` (variables CSS + thème Tailwind).
+- Jetons définis une seule fois dans `packages/ui/src/theme.css` (bloc `@theme` de Tailwind v4) : `bg-brand`, `text-ink-muted`, `border-border`, `font-display`… Ajout de `brand-soft` (`#FFF7ED`), fond très clair de l'élément actif dans la navigation.
+- Polices Inter et Space Grotesk embarquées via Fontsource (aucun appel à un service de polices).
+- Composants de base dans `@cx/ui` : `Button` (`primary`, `secondary`, `ghost`, `danger` ; tailles `md` 48 px, `sm`, `pos` 56 px), `Input`, `Field` (libellé, aide, erreur annoncée), `Card`, `Badge`, `Alert`, `Logo`.
 - Composants shadcn/ui adaptés à ces jetons ; aucune couleur en dur dans les apps.
 - Icônes Lucide, trait de 2 px.
 
 ---
-_Dernière révision : 19/12/2026_
+_Dernière révision : 19/12/2026 (étape 3 : jetons et composants dans `@cx/ui`)_

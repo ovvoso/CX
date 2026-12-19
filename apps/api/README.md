@@ -40,8 +40,8 @@ Suppressions : toujours **logiques** (`deleted_at`) pour le menu et le personnel
 |---|---|
 | `DATABASE_URL` | `postgres://cx_owner:cx@localhost:5432/cx` |
 | `AUTH_SECRET` | 32 caractères aléatoires au moins (`openssl rand -base64 32`) |
-| `PUBLIC_URL` | `http://localhost:3000` |
-| `CORS_ORIGINS` | `http://localhost:5173,http://localhost:3001` |
+| `PUBLIC_URL` | `http://localhost:3001` (adresse du back-office, qui relaie `/api/auth`) |
+| `CORS_ORIGINS` | `http://localhost:3001` |
 | `PORT` | `3000` |
 
 ## Commandes

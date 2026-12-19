@@ -1,4 +1,11 @@
 {
   "extends": "@cx/config/tsconfig.base.json",
-  "include": ["src"]
+  "include": ["next-env.d.ts", "src", "next.config.ts", ".next/types/**/*.ts"],
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "jsx": "preserve",
+    "allowJs": false,
+    "types": ["node"],
+    "plugins": [{ "name": "next" }]
+  }
 }

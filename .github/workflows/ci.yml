@@ -56,6 +56,10 @@ jobs:
           psql -h localhost -U postgres -c "create database cx_test_api owner cx_owner"
       - name: Tests (Vitest)
         run: pnpm test
+      - name: Build du back-office (Next.js)
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+        run: pnpm --filter @cx/web build
       - name: Vulnérabilités critiques
         run: pnpm audit --audit-level critical
 

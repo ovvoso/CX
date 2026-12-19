@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@cx/ui/theme.css";
+
+/* Les composants du design system sont aussi analysés pour générer leurs classes. */
+@source "../../../../packages/ui/src";

@@ -33,7 +33,7 @@ Ailleurs : tester ce qui a de la logique, pas les composants purement visuels.
 3. Vérification des types (`tsc --noEmit`).
 4. dependency-cruiser (règles d'architecture).
 5. Tests unitaires et d'intégration.
-6. Build de toutes les apps.
+6. Build de toutes les apps (aujourd'hui : le back-office, `next build`).
 7. Audit des dépendances et recherche de secrets.
 8. Vérification des messages de commit (format, aucune attribution d'outil). Les commits de fusion créés par GitHub (« Merge pull request #… ») sont dispensés du format, pas de l'interdiction d'attribution.
 9. Documentation à jour pour les zones modifiées (`scripts/check-docs-impact.ts`).

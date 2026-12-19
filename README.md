@@ -31,6 +31,8 @@ pnpm install
 pnpm check
 ```
 
+Lancer l'API et le back-office : voir [`apps/web/README.md`](apps/web/README.md).
+
 ## Licence
 
 Code propriétaire. © 2026 ovvoso, tous droits réservés. Voir [`LICENSE`](LICENSE).

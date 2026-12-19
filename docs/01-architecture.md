@@ -241,6 +241,9 @@ Flux : `routes → service → (domain + repository)`. Une route n'appelle jamai
 ## Les trois applications
 
 - **apps/web** : rendu serveur pour le site public (référencement) ; back-office et super-admin en pages authentifiées. Il appelle l'API ; il n'a pas d'accès direct à la base.
+  - Le navigateur ne parle qu'au site : Next.js relaie `/api/auth/*` et `/v1/*` vers l'API (`rewrites`, variable `API_URL`). Le cookie de session est ainsi posé sur le domaine du site, sans CORS côté navigateur ; `PUBLIC_URL` de l'API vaut donc l'adresse du **site**.
+  - Back-office : pages client (React Query pour les données, React Hook Form + schémas de `@cx/contracts` pour les formulaires). Chaque réponse de l'API est validée par le schéma du contrat.
+  - `src/proxy.ts` renvoie vers `/connexion` sans cookie de session ; la vraie vérification reste dans l'API.
 - **apps/pos** : application monopage, pensée tactile, qui lit et écrit d'abord dans SQLite local. Le même code tourne dans Tauri (Windows, Android) et, en secours, dans un navigateur (PWA, stockage navigateur, impression limitée).
 - **apps/api** : seule porte d'entrée vers PostgreSQL. Expose un contrat OpenAPI généré à partir des schémas Zod.
 
