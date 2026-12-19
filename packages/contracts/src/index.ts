@@ -9,5 +9,6 @@ export * from "./menu.ts";
 export * from "./money.ts";
 export * from "./order.ts";
 export * from "./payment.ts";
+export * from "./pos.ts";
 export * from "./restaurant.ts";
 export * from "./staff.ts";
