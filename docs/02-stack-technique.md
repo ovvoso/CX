@@ -139,6 +139,10 @@ Vitest (unitaires et intégration), Playwright (parcours web et caisse), Testcon
 | class-variance-authority / clsx / tailwind-merge | 0.7.1 / 2.1.1 / 3.7.3 (étape 3, base des composants shadcn/ui) |
 | Fontsource Inter / Space Grotesk | 5.3.2 / 5.3.1 (étape 3, polices embarquées) |
 | aws4fetch | 1.0.20 (étape 3, signature des requêtes S3, ADR 0009) |
+| Vite / @vitejs/plugin-react / @tailwindcss/vite | 8.4.4 / 6.3.1 / 4.3.5 (étape 4, caisse) |
+| TanStack Router | 1.171.0 (étape 4) |
+| Zustand | 5.1.0 (étape 4) |
+| hash-wasm | 4.13.0 (étape 4, vérification des PIN Argon2id sur la caisse) |
 | PostgreSQL (CI) | 18 |
 
 Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont figées à l'étape où elles sont ajoutées, et ce tableau est complété dans la même PR.

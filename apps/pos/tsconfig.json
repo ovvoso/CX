@@ -1,4 +1,9 @@
 {
   "extends": "@cx/config/tsconfig.base.json",
-  "include": ["src"]
+  "include": ["src", "vite.config.ts"],
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client"]
+  }
 }
