@@ -1,0 +1,20 @@
+{
+  "name": "@cx/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "API REST (Hono + OpenAPI) : seule porte d'entrée vers PostgreSQL.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@cx/contracts": "workspace:*",
+    "@cx/domain": "workspace:*",
+    "@cx/db": "workspace:*"
+  },
+  "devDependencies": {
+    "@cx/config": "workspace:*"
+  }
+}

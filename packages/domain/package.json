@@ -1,0 +1,21 @@
+{
+  "name": "@cx/domain",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Règles métier pures : totaux, options, remises, paiements, rendu, clôture.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@cx/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@cx/config": "workspace:*"
+  }
+}
