@@ -2,6 +2,7 @@ import { Alert, Button, Card, Field, Logo } from "@cx/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { ApiClientError, errorMessage, posRequest } from "../lib/api.ts";
+import { DEMO_DEVICE, DEMO_TOKEN } from "../lib/demo/demo-data.ts";
 import { deviceIdentitySchema, useSession } from "../lib/session.ts";
 import { deviceVault, looksLikeDeviceToken } from "../lib/vault.ts";
 
@@ -39,7 +40,7 @@ export function ActivationScreen() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-8 p-6">
+    <main className="mx-auto flex min-h-full max-w-xl flex-col justify-center gap-8 p-6">
       <Logo />
       <Card className="flex flex-col gap-6 p-8">
         <div>
@@ -69,6 +70,22 @@ export function ActivationScreen() {
             {pending ? "Vérification…" : "Activer"}
           </Button>
         </form>
+      </Card>
+      <Card className="flex flex-col gap-3 p-6">
+        <p className="text-ink-muted">
+          Pas encore de code ? Essayez la caisse avec un menu et des employés fictifs. Rien n'est
+          envoyé au serveur.
+        </p>
+        <Button
+          variant="secondary"
+          size="pos"
+          onClick={async () => {
+            activate(DEMO_TOKEN, DEMO_DEVICE);
+            await navigate({ to: "/" });
+          }}
+        >
+          Essayer en démo
+        </Button>
       </Card>
       {import.meta.env.DEV ? (
         <Alert tone="info">

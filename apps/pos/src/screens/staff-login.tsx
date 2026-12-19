@@ -23,7 +23,7 @@ export function StaffLoginScreen() {
   const [selected, setSelected] = useState<DeviceStaffMember | null>(null);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-8 p-6">
+    <main className="mx-auto flex min-h-full max-w-4xl flex-col gap-8 p-6">
       <header className="flex items-center justify-between">
         <Logo />
         <span className="text-ink-muted">{device?.name}</span>
