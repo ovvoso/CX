@@ -4,8 +4,11 @@ import { secureHeaders } from "hono/secure-headers";
 import { loadSession } from "./auth/middleware.ts";
 import type { AppDeps, AppEnv } from "./env.ts";
 import { ApiError, handleError } from "./lib/errors.ts";
+import { cashSessionRoutes } from "./modules/cash-sessions/cash-sessions.routes.ts";
 import { deviceRoutes } from "./modules/devices/devices.routes.ts";
 import { menuRoutes } from "./modules/menu/menu.routes.ts";
+import { orderRoutes } from "./modules/orders/orders.routes.ts";
+import { paymentRoutes } from "./modules/payments/payments.routes.ts";
 import { restaurantRoutes } from "./modules/restaurants/restaurants.routes.ts";
 import { staffRoutes } from "./modules/staff/staff.routes.ts";
 
@@ -35,6 +38,9 @@ export function createApp(deps: AppDeps) {
   app.route("/v1", deviceRoutes(deps));
   app.route("/v1", menuRoutes(deps));
   app.route("/v1", staffRoutes(deps));
+  app.route("/v1", cashSessionRoutes(deps));
+  app.route("/v1", orderRoutes(deps));
+  app.route("/v1", paymentRoutes(deps));
 
   app.openAPIRegistry.registerComponent("securitySchemes", "cookieAuth", {
     type: "apiKey",

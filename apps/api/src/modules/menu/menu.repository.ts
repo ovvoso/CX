@@ -135,11 +135,17 @@ export async function retireOptions(tx: TenantTransaction, productId: string): P
 /** Produits (non supprimés) avec leurs options et choix, triés par ordre d'affichage. */
 export async function loadProducts(
   tx: TenantTransaction,
-  filter: { productId?: string; onlyAvailable?: boolean } = {},
+  filter: { productId?: string; productIds?: readonly string[]; onlyAvailable?: boolean } = {},
 ): Promise<MenuProduct[]> {
   const conditions = [isNull(products.deletedAt)];
   if (filter.productId !== undefined) {
     conditions.push(eq(products.id, filter.productId));
+  }
+  if (filter.productIds !== undefined) {
+    if (filter.productIds.length === 0) {
+      return [];
+    }
+    conditions.push(inArray(products.id, [...filter.productIds]));
   }
   if (filter.onlyAvailable === true) {
     conditions.push(eq(products.isAvailable, true));

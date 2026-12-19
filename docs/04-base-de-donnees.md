@@ -36,6 +36,7 @@ erDiagram
   RESTAURANTS ||--o{ CASH_SESSIONS : "ouvre"
   CASH_SESSIONS ||--o{ CASH_MOVEMENTS : "enregistre"
   CASH_SESSIONS ||--o{ ORDERS : "regroupe"
+  CASH_SESSIONS ||--o{ PAYMENTS : "encaisse"
   DEVICES ||--o{ ORDERS : "crée"
   STAFF_MEMBERS ||--o{ ORDERS : "saisit"
   ORDERS ||--|{ ORDER_LINES : "contient"
@@ -153,6 +154,7 @@ erDiagram
     uuid id PK
     uuid restaurant_id FK
     uuid order_id FK
+    uuid cash_session_id FK
     uuid staff_member_id FK
     text method "cash | orange_money | mtn_momo"
     bigint amount
@@ -197,7 +199,7 @@ stateDiagram-v2
 - **product_options** / **option_choices** : ex. « Taille » → « Grand (+5 000) ».
 - **orders** : numéro lisible, type (`dine_in`, `takeaway`, `counter`), statut (`open`, `paid`, `cancelled`), totaux figés, `device_id`, `staff_member_id`, `cash_session_id`.
 - **order_lines** : produit, **nom et prix copiés au moment de la vente** (le menu peut changer après), quantité, total de ligne.
-- **payments** : commande, méthode (`cash`, `orange_money`, `mtn_momo`), montant, montant reçu et rendu (espèces), référence de transaction (mobile money).
+- **payments** : commande, session de caisse où l'argent est entré ou sorti, méthode (`cash`, `orange_money`, `mtn_momo`), montant, montant reçu et rendu (espèces), référence de transaction (mobile money).
 - **cash_sessions** / **cash_movements** : fond de caisse, encaissements, retraits, montant compté à la clôture, écart.
 - **audit_logs** : qui, quoi, quand, depuis quel appareil, avant/après (voir sécurité).
 
@@ -247,7 +249,7 @@ Code : [`packages/db`](../packages/db). Schéma Drizzle dans `src/schema/`, migr
 | Références entre restaurants | Toutes les clés étrangères sont **composites** `(restaurant_id, id)` : impossible de pointer vers la donnée d'un autre restaurant, même si PostgreSQL vérifie les clés étrangères sans RLS. |
 | Immuabilité | Triggers : `payments`, `cash_movements`, `audit_logs`, `processed_mutations`, `order_line_choices` refusent toute modification ou suppression (`IMMUTABLE_RECORD`). Une commande payée ou annulée et ses lignes sont figées (`ORDER_SETTLED`). |
 | Cohérence | Contraintes `CHECK` : total = sous-total − remise, ligne = prix × quantité, quantité 1–999, prix ≥ 0, référence obligatoire en mobile money, motif obligatoire pour un remboursement, clôture complète (compté, attendu, écart = compté − attendu). |
-| Numéros de ticket | Uniques par restaurant et par jour (`orders_number_per_day`) ; `receipt_counters` garde le dernier numéro par caisse et par jour ; `devices.code` (1 à 99) sert de préfixe hors ligne. |
+| Numéros de ticket | Uniques par restaurant et par jour (`orders_number_per_day`) ; `receipt_counters` garde le dernier numéro par caisse et par jour ; `devices.code` (1 à 99) sert de préfixe : `01-0042` = caisse 1, 42ᵉ ticket du jour. La journée est celle du fuseau du restaurant. |
 | Montants | `bigint` en base, lus en `number` entier par Drizzle (`mode: "number"`). |
 
 Tests : `packages/db/src/database.test.ts` (isolation, références croisées, immuabilité, contraintes), sur un vrai PostgreSQL avec un rôle non superutilisateur.
@@ -274,6 +276,10 @@ erDiagram
 - **restaurant_members** : un compte back-office, un restaurant, un rôle ; unique par couple restaurant + compte.
 - **audit_logs.actor_id** passe de `uuid` à `text`, pour accepter les identifiants des comptes Better Auth.
 - Les caissiers ne sont pas des comptes : ils restent dans `staff_members` (PIN), sous RLS.
+
+## Paiements par session (étape 2c)
+
+Migration `0003_paiements_par_session.sql` : `payments.cash_session_id` (obligatoire, clé étrangère composite). Un remboursement fait aujourd'hui sur une commande d'hier sort du tiroir d'aujourd'hui : le rattacher à la session de la commande fausserait les deux clôtures. Le résumé de session additionne donc les paiements **de la session**, pas ceux de ses commandes.
 
 ## Migrations
 

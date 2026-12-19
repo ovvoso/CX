@@ -27,6 +27,10 @@ API REST (Hono + OpenAPI) : seule porte d'entrée vers PostgreSQL.
 | POST, PATCH, DELETE | `/v1/restaurants/{restaurantId}/staff[/{id}]` | propriétaire |
 | POST | `/v1/restaurants/{restaurantId}/staff/{id}/pin` | propriétaire |
 | GET | `/v1/device/staff` | caisse (personnel actif, PIN hachés) |
+| POST, GET | `/v1/device/cash-sessions`, `/current`, `/{id}/movements`, `/{id}/close` | caisse |
+| POST, GET | `/v1/device/orders`, `/{id}`, `/{id}/payments`, `/{id}/refunds`, `/{id}/cancel` | caisse |
+
+Détail des routes de caisse et de leurs refus : [docs/09](../../docs/09-paiements.md#api-de-la-caisse-étape-2c).
 
 Suppressions : toujours **logiques** (`deleted_at`) pour le menu et le personnel, car les tickets passés y font référence.
 

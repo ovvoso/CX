@@ -185,6 +185,8 @@ export const payments = pgTable(
   {
     ...baseColumns,
     orderId: uuid("order_id").notNull(),
+    /** Session de caisse où l'argent est entré ou sorti (un remboursement peut suivre un autre jour). */
+    cashSessionId: uuid("cash_session_id").notNull(),
     staffMemberId: uuid("staff_member_id").notNull(),
     method: paymentMethodEnum("method").notNull(),
     amount: money("amount").notNull(),
@@ -202,7 +204,12 @@ export const payments = pgTable(
       columns: [t.restaurantId, t.staffMemberId],
       foreignColumns: [staffMembers.restaurantId, staffMembers.id],
     }),
+    foreignKey({
+      columns: [t.restaurantId, t.cashSessionId],
+      foreignColumns: [cashSessions.restaurantId, cashSessions.id],
+    }),
     index("payments_order_idx").on(t.restaurantId, t.orderId),
+    index("payments_session_idx").on(t.restaurantId, t.cashSessionId),
     check("payments_amount_not_zero", sql`${t.amount} <> 0`),
     check(
       "payments_cash_fields",
