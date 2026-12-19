@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PinPad } from "../components/pin-pad.tsx";
 import { errorMessage } from "../lib/api.ts";
 import { attemptsLeft, recordFailure, recordSuccess, remainingLock } from "../lib/lockout.ts";
-import { verifyPin } from "../lib/pin.ts";
+import { PinCheckError, verifyPin } from "../lib/pin.ts";
 import { useDeviceStaff } from "../lib/queries.ts";
 import { useSession } from "../lib/session.ts";
 
@@ -65,6 +65,7 @@ function PinEntry({ member, onBack }: { member: DeviceStaffMember; onBack: () =>
   const [pin, setPin] = useState("");
   const [checking, setChecking] = useState(false);
   const [wrong, setWrong] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const locked = remainingLock(lockout, now);
   const blocked = checking || locked > 0;
@@ -83,7 +84,16 @@ function PinEntry({ member, onBack }: { member: DeviceStaffMember; onBack: () =>
       return;
     }
     setChecking(true);
-    const ok = await verifyPin(pin, member.pinHash);
+    setProblem(null);
+    let ok: boolean;
+    try {
+      ok = await verifyPin(pin, member.pinHash);
+    } catch (error) {
+      setChecking(false);
+      setPin("");
+      setProblem(error instanceof PinCheckError ? error.message : String(error));
+      return;
+    }
     setChecking(false);
     setPin("");
     if (ok) {
@@ -132,6 +142,8 @@ function PinEntry({ member, onBack }: { member: DeviceStaffMember; onBack: () =>
       </div>
       {locked > 0 ? (
         <Alert>Trop d'essais ratés. Caisse bloquée encore {Math.ceil(locked / 1_000)} s.</Alert>
+      ) : problem !== null ? (
+        <Alert>{problem}. Prévenez le responsable.</Alert>
       ) : wrong ? (
         <Alert>
           PIN incorrect. Encore {attemptsLeft(lockout)} essai

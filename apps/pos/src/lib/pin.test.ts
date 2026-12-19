@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { verifyPin } from "./pin.ts";
+import { PinCheckError, verifyPin } from "./pin.ts";
 
 // Hachage produit par l'API (@node-rs/argon2, Argon2id, 19 Mio, 2 itérations) pour le PIN « 4826 ».
 const HASH =
@@ -11,7 +11,7 @@ describe("verifyPin", () => {
     expect(await verifyPin("4827", HASH)).toBe(false);
   });
 
-  it("refuse un hachage illisible sans lever d'erreur", async () => {
-    expect(await verifyPin("4826", "pas-un-hachage")).toBe(false);
+  it("signale une vérification impossible au lieu d'un PIN faux", async () => {
+    await expect(verifyPin("4826", "pas-un-hachage")).rejects.toBeInstanceOf(PinCheckError);
   });
 });
