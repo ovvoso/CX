@@ -46,7 +46,19 @@ flowchart LR
 - `layoutTicket` met en lignes de 48 caractères (24 en double taille), en gardant les retraits ; `renderText` donne le ticket en texte brut (tests, aperçu).
 - `encodeEscPos` produit les octets ESC/POS : remise à zéro (`ESC @`), page de codes PC850 (`ESC t 2`, lettres accentuées du français), gras (`ESC E`), double taille (`GS !`), coupe partielle (`GS V`), impulsion tiroir (`ESC p`). Les signes absents de PC850 sont remplacés (apostrophe courbe → `'`), sinon `?`.
 - Heure imprimée dans le fuseau du restaurant ; montants avec espace simple (`55 000 GNF`).
-- Le logo imprimé (image en mode raster) arrive avec les pilotes.
+- Logo : le back-office ne permet pas encore de déposer le logo du restaurant ; en attendant, le nom est imprimé en double taille. Le logo (image en mode raster) viendra avec ce réglage.
+
+### Sur la caisse (`apps/pos/src/lib/printing`, `src-tauri/src/printer.rs`)
+
+- **Branchement**, réglé par un manager (bouton « Imprimante ») et gardé sur la caisse : aucune, réseau (adresse IP et port, 9100 par défaut), USB Windows (imprimante choisie dans la liste de Windows), ou impression du système (fenêtre d'impression habituelle, page 80 mm). Bouton « Ticket d'essai ». Option : ticket cuisine après chaque vente.
+- **Pilotes natifs** : réseau = connexion TCP, octets ESC/POS envoyés tels quels (Windows et Android) ; USB = spouleur Windows en type de données `RAW`, sans passer par le pilote graphique de l'imprimante.
+- **File d'impression** : table locale `print_jobs`. Une vente payée met en file son ticket client (et son ticket cuisine) avec un identifiant tiré de la vente : un second appel ne l'imprime pas deux fois. Au premier échec (imprimante éteinte, sans papier), le ticket reste en file avec le message d'erreur ; l'en-tête affiche « n tickets à imprimer » avec « Réessayer » et « Retirer ». La file est relancée à l'ouverture de la caisse.
+- **Réimpression** : bouton « Réimprimer » en fin de vente ; le ticket porte « DUPLICATA » et n'ouvre pas le tiroir.
+- En-tête du ticket : nom, adresse, téléphone et pied de page du restaurant, reçus par `/sync/pull` (docs/07).
+
+| Réglages de l'imprimante | Ticket client (impression du système) |
+|---|---|
+| ![Réglages](assets/caisse/imprimante.png) | ![Ticket client](assets/caisse/ticket-client.png) |
 
 ## Tests
 

@@ -249,9 +249,16 @@ describe("GET /sync/pull", () => {
     expect(first.staff?.map((s) => s.fullName)).toEqual(["Aminata"]);
     expect(first.receiptCounter).toEqual({ businessDate: today, lastNumber: 149 });
     expect(first.timezone).toBe("Africa/Conakry");
+    expect(first.restaurant).toMatchObject({ address: null, phone: null, receiptFooter: null });
+    expect(first.restaurant?.name.length).toBeGreaterThan(0);
 
     const again = await pull(first.cursor);
-    expect(again).toMatchObject({ cursor: first.cursor, menu: null, staff: null });
+    expect(again).toMatchObject({
+      cursor: first.cursor,
+      menu: null,
+      staff: null,
+      restaurant: null,
+    });
 
     await ctx.app.request(
       `/v1/restaurants/${restaurantId}/menu/products/${burger.id}`,

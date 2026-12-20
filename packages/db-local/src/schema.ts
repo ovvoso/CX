@@ -32,3 +32,24 @@ export const keyValues = sqliteTable("key_values", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
 });
+
+/** Sort d'un ticket à imprimer (docs/08) : en attente, imprimé, ou en échec (à réessayer). */
+export const PRINT_JOB_STATUSES = ["pending", "printed", "failed"] as const;
+export type PrintJobStatus = (typeof PRINT_JOB_STATUSES)[number];
+
+/**
+ * File d'impression locale : un ticket attend ici tant que l'imprimante ne l'a pas pris (éteinte,
+ * sans papier). La description du ticket est gardée telle quelle, pour le réimprimer à l'identique.
+ */
+export const printJobs = sqliteTable("print_jobs", {
+  position: integer("position").primaryKey({ autoIncrement: true }),
+  id: text("id").notNull().unique(),
+  /** Ce que voit le caissier : « Ticket client 01-0042 ». */
+  label: text("label").notNull(),
+  /** Description neutre du ticket (JSON, `@cx/printing`). */
+  ticket: text("ticket").notNull(),
+  createdAt: text("created_at").notNull(),
+  status: text("status", { enum: PRINT_JOB_STATUSES }).notNull().default("pending"),
+  attempts: integer("attempts").notNull().default(0),
+  error: text("error"),
+});

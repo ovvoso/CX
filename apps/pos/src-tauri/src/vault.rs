@@ -26,7 +26,9 @@ mod store {
     }
 
     pub fn write(_app: &tauri::AppHandle, token: &str) -> Result<(), String> {
-        entry()?.set_password(token).map_err(|error| error.to_string())
+        entry()?
+            .set_password(token)
+            .map_err(|error| error.to_string())
     }
 
     pub fn clear(_app: &tauri::AppHandle) -> Result<(), String> {
@@ -44,7 +46,10 @@ mod store {
     use tauri::Manager;
 
     fn path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
-        let dir = app.path().app_data_dir().map_err(|error| error.to_string())?;
+        let dir = app
+            .path()
+            .app_data_dir()
+            .map_err(|error| error.to_string())?;
         fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
         Ok(dir.join(ACCOUNT))
     }

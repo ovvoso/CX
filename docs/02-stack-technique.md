@@ -148,6 +148,7 @@ Vitest (unitaires et intégration), Playwright (parcours web et caisse), Testcon
 | keyring (crate Rust) | 3.6 (étape 4, jeton d'appareil dans le coffre de Windows) |
 | tauri-plugin-sql (crate, fonction `sqlite`) / @tauri-apps/plugin-sql | 2.7.0 / 2.7.0 (étape 5, base locale de l'application installée) |
 | sql.js | 1.17.0 (étape 5, base locale en mode navigateur ; @types/sql.js 1.16.1) |
+| windows (crate Rust, Windows seulement) | 0.62.2 (étape 6, envoi des tickets bruts au spouleur d'impression) |
 | Rust | stable (édition 2024) |
 | Android (build de la caisse) | SDK et NDK Android, Java 17, cibles Rust `aarch64-linux-android` et `armv7-linux-androideabi` (étape 4) |
 | PostgreSQL (CI) | 18 |
@@ -175,4 +176,4 @@ Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont fig�
 ORM ou framework HTTP supplémentaire, autre bibliothèque d'état, CSS-in-JS, GraphQL, microservices, Redis, file de messages externe, base NoSQL.
 
 ---
-_Dernière révision : 20/12/2026 (étape 5 : base locale de la caisse)_
+_Dernière révision : 20/12/2026 (étape 6 : impression)_

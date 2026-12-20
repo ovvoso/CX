@@ -59,6 +59,7 @@ class FakeServer implements SyncTransport {
       receiptCounter: { businessDate: "2026-12-20", lastNumber: 0 },
       menu: changed ? { categories: [], products: [] } : null,
       staff: changed ? [] : null,
+      restaurant: null,
     };
   }
 }

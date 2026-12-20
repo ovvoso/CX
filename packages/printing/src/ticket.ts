@@ -10,18 +10,18 @@ export type TicketBlock =
   | {
       readonly kind: "text";
       readonly text: string;
-      readonly align?: Align;
-      readonly bold?: boolean;
-      readonly large?: boolean;
+      readonly align?: Align | undefined;
+      readonly bold?: boolean | undefined;
+      readonly large?: boolean | undefined;
     }
   /** Libellé à gauche, montant à droite. */
   | {
       readonly kind: "columns";
       readonly left: string;
       readonly right: string;
-      readonly bold?: boolean;
+      readonly bold?: boolean | undefined;
     }
-  | { readonly kind: "separator"; readonly char?: "-" | "=" }
+  | { readonly kind: "separator"; readonly char?: "-" | "=" | undefined }
   | { readonly kind: "feed"; readonly lines: number };
 
 export interface Ticket {

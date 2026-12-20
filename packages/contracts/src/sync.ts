@@ -7,6 +7,7 @@ import {
   cancelOrderInputSchema,
   openCashSessionInputSchema,
 } from "./pos.ts";
+import { receiptHeaderSchema } from "./restaurant.ts";
 import { deviceStaffMemberSchema } from "./staff.ts";
 
 /*
@@ -83,7 +84,8 @@ export const syncResultSchema = z.object({
 export const syncPushResultSchema = z.object({ results: z.array(syncResultSchema) });
 
 /**
- * Ce que la caisse reçoit du serveur. `menu` et `staff` valent `null` quand rien n'a changé
+ * Ce que la caisse reçoit du serveur. `menu`, `staff` et `restaurant` (en-tête des tickets)
+ * valent `null` quand rien n'a changé
  * depuis le curseur envoyé. Le compteur de tickets du jour sert à reprendre la numérotation
  * après une réinstallation.
  */
@@ -94,6 +96,7 @@ export const syncPullResultSchema = z.object({
   receiptCounter: z.object({ businessDate: z.iso.date(), lastNumber: z.number().int() }),
   menu: menuSchema.nullable(),
   staff: z.array(deviceStaffMemberSchema).nullable(),
+  restaurant: receiptHeaderSchema.nullable(),
 });
 
 export type SyncedOrder = z.infer<typeof syncedOrderSchema>;

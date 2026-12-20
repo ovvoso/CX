@@ -1,13 +1,15 @@
 import type { MenuProduct } from "@cx/contracts";
 import { Alert, Button, Logo } from "@cx/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { LogOut, Printer } from "lucide-react";
 import { useState } from "react";
 import { v7 as uuidv7 } from "uuid";
 import { CartPanel } from "../components/cart-panel.tsx";
 import { CheckoutDialog } from "../components/checkout-dialog.tsx";
 import { OpenSession } from "../components/open-session.tsx";
 import { OptionsDialog } from "../components/options-dialog.tsx";
+import { PrintIndicator } from "../components/print-status.tsx";
+import { PrinterSettingsDialog } from "../components/printer-settings.tsx";
 import { CategoryBar, ProductGrid } from "../components/product-grid.tsx";
 import { SyncIndicator } from "../components/sync-indicator.tsx";
 import { errorMessage } from "../lib/api.ts";
@@ -21,6 +23,8 @@ export function SaleScreen() {
   const { staff, device, signOut } = useSession();
   const failure = useCaisse((store) => store.failure);
   const day = useCaisse((store) => store.state?.day);
+  const [printerSettings, setPrinterSettings] = useState(false);
+  const manager = staff?.role === "manager" || staff?.role === "owner";
 
   return (
     <div className="flex h-full flex-col">
@@ -30,7 +34,13 @@ export function SaleScreen() {
           <span className="text-ink-muted">{device?.name}</span>
         </div>
         <div className="flex items-center gap-3">
+          <PrintIndicator />
           <SyncIndicator />
+          {manager ? (
+            <Button variant="secondary" onClick={() => setPrinterSettings(true)}>
+              <Printer size={18} aria-hidden="true" /> Imprimante
+            </Button>
+          ) : null}
           <span className="font-semibold">{staff?.fullName}</span>
           <Button
             variant="secondary"
@@ -50,6 +60,7 @@ export function SaleScreen() {
       ) : (
         <SaleWorkspace />
       )}
+      {printerSettings ? <PrinterSettingsDialog onClose={() => setPrinterSettings(false)} /> : null}
     </div>
   );
 }

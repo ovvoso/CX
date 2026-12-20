@@ -3,7 +3,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./app.css";
 import { DEMO_DEVICE, DEMO_TOKEN } from "./lib/demo/demo-data.ts";
-import { startCaisse, stopCaisse } from "./lib/local/store.ts";
+import { startCaisse, stopCaisse, useCaisse } from "./lib/local/store.ts";
+import { resumePrinting } from "./lib/printing/queue.ts";
 import { useSession } from "./lib/session.ts";
 import { deviceVault } from "./lib/vault.ts";
 import { router } from "./router.tsx";
@@ -43,6 +44,12 @@ async function start() {
     useSession.getState().activate(token, device);
   }
   followActivation();
+  // Tickets restés en file (imprimante éteinte, caisse fermée) : relancés à l'ouverture.
+  useCaisse.subscribe((state, previous) => {
+    if (state.caisse !== null && state.caisse !== previous.caisse) {
+      void resumePrinting();
+    }
+  });
   const root = document.getElementById("root");
   if (root === null) {
     throw new Error("Élément #root introuvable");

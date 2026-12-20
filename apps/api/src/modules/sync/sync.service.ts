@@ -8,7 +8,7 @@ import type { PhotoStorage } from "../../lib/photo-storage.ts";
 import type { DeviceActor } from "../../lib/pos-actor.ts";
 import { openSession } from "../cash-sessions/cash-sessions.service.ts";
 import { getMenu } from "../menu/menu.service.ts";
-import { lastReceiptNumber, restaurantTimezone } from "../orders/orders.repository.ts";
+import { lastReceiptNumber, restaurantProfile } from "../orders/orders.repository.ts";
 import { cancelOrder, importOrder } from "../orders/orders.service.ts";
 import { addPayment } from "../payments/payments.service.ts";
 import { getStaffForDevice } from "../staff/staff.service.ts";
@@ -113,7 +113,7 @@ export async function pushMutations(
 }
 
 /**
- * Référentiels de la caisse (menu, personnel). Le curseur est l'empreinte de leur contenu : si
+ * Référentiels de la caisse (menu, personnel, en-tête des tickets). Le curseur est l'empreinte de leur contenu : si
  * la caisse a déjà la même, on ne renvoie rien d'autre que le compteur de tickets du jour.
  */
 export async function pullChanges(
@@ -126,20 +126,23 @@ export async function pullChanges(
     getMenu(db, photos, device.restaurantId, "pos"),
     getStaffForDevice(db, device.restaurantId),
   ]);
-  const current = createHash("sha256").update(JSON.stringify({ menu, staff })).digest("base64url");
-  const { timezone, businessDate, lastNumber } = await withRestaurant(
+  const { timezone, businessDate, lastNumber, restaurant } = await withRestaurant(
     db,
     device.restaurantId,
     async (tx) => {
-      const zone = await restaurantTimezone(tx, device.restaurantId);
-      const today = businessDateOf(new Date(), zone);
+      const profile = await restaurantProfile(tx, device.restaurantId);
+      const today = businessDateOf(new Date(), profile.timezone);
       return {
-        timezone: zone,
+        timezone: profile.timezone,
         businessDate: today,
         lastNumber: await lastReceiptNumber(tx, device.deviceId, today),
+        restaurant: profile.header,
       };
     },
   );
+  const current = createHash("sha256")
+    .update(JSON.stringify({ menu, staff, restaurant }))
+    .digest("base64url");
   const unchanged = cursor === current;
   return {
     cursor: current,
@@ -148,5 +151,6 @@ export async function pullChanges(
     receiptCounter: { businessDate, lastNumber },
     menu: unchanged ? null : menu,
     staff: unchanged ? null : staff,
+    restaurant: unchanged ? null : restaurant,
   };
 }

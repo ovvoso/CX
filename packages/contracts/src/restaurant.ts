@@ -11,5 +11,14 @@ export const myRestaurantSchema = z.object({
   role: memberRoleSchema,
 });
 
+/** Coordonnées imprimées en tête du ticket client (docs/08), reçues par la caisse. */
+export const receiptHeaderSchema = z.object({
+  name: z.string(),
+  address: z.string().nullable(),
+  phone: z.string().nullable(),
+  receiptFooter: z.string().nullable(),
+});
+
+export type ReceiptHeader = z.infer<typeof receiptHeaderSchema>;
 export type MemberRole = z.infer<typeof memberRoleSchema>;
 export type MyRestaurant = z.infer<typeof myRestaurantSchema>;
