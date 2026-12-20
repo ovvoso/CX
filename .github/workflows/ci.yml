@@ -75,3 +75,15 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  image-api:
+    name: Image de l'API (Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Construire l'image comme l'hébergeur (ADR 0011)
+        run: docker build -f apps/api/Dockerfile -t cx-api .
+      - name: L'API se charge dans l'image (sources TypeScript des paquets compris)
+        run: docker run --rm cx-api node -e "import('./src/app.ts').then(() => console.log('ok'))"
+      - name: Le script de migration est présent
+        run: docker run --rm cx-api test -f ../../packages/db/src/scripts/migrate.ts

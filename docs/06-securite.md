@@ -93,7 +93,8 @@ Enregistré pour : connexion, changement d'utilisateur, annulation, remboursemen
 ## Secrets
 
 - Jamais dans le code, jamais dans Git. `.env` ignoré ; `.env.example` sans valeurs réelles.
-- Secrets de production dans le gestionnaire de l'hébergeur.
+- Secrets de production dans le gestionnaire de l'hébergeur (Render, Vercel ; ADR 0011). `AUTH_SECRET` est généré par Render à la création.
+- Suivi des erreurs : seuls le type, le message, la pile d'appels et le chemin de la route partent vers Sentry ; jamais le corps de la requête, les cookies, les en-têtes ni l'adresse IP.
 - Analyse automatique des secrets en CI.
 - Rotation immédiate de tout secret exposé.
 

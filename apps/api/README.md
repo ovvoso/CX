@@ -44,7 +44,18 @@ Suppressions : toujours **logiques** (`deleted_at`) pour le menu et le personnel
 | `PUBLIC_URL` | `http://localhost:3001` (adresse du back-office, qui relaie `/api/auth`) |
 | `CORS_ORIGINS` | `http://localhost:3001` |
 | `PORT` | `3000` |
+| `SENTRY_DSN` | Facultatif. Adresse du projet Sentry (`https://<clé>@<hôte>/<projet>`) : les erreurs inattendues y sont envoyées, sans données de la requête. |
+| `SENTRY_ENVIRONMENT` | Facultatif, `NODE_ENV` par défaut (`production`, `staging`…). |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | Stockage des photos (ADR 0009), tout ou rien. Sans elles, l'envoi de photos est désactivé. `S3_REGION` vaut `auto` par défaut. |
+
+Une variable laissée vide compte comme absente.
+
+## Déploiement (ADR 0011)
+
+- Image : `docker build -f apps/api/Dockerfile .` depuis la racine. Elle garde la forme du monorepo (Node n'exécute pas de TypeScript dans `node_modules`).
+- Migrations avant chaque version : `node ../../packages/db/src/scripts/migrate.ts` (dans l'image), lancé par Render (`preDeployCommand` de `render.yaml`).
+- Santé : `GET /health`.
+- Première mise en ligne : Render > Blueprints > New, choisir le dépôt ; Render lit `render.yaml` et demande `PUBLIC_URL`, `CORS_ORIGINS`, `SENTRY_DSN` et les `S3_*` (laisser vide ce qui n'est pas prêt).
 
 ## Commandes
 

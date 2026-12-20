@@ -33,7 +33,7 @@ Ailleurs : tester ce qui a de la logique, pas les composants purement visuels.
 3. Vérification des types (`tsc --noEmit`).
 4. dependency-cruiser (règles d'architecture).
 5. Tests unitaires et d'intégration.
-6. Build de toutes les apps (aujourd'hui : le back-office, `next build`).
+6. Build de toutes les apps (back-office `next build`, caisse `vite build`), et de l'image Docker de l'API, vérifiée en la chargeant (ADR 0011).
 7. Audit des dépendances et recherche de secrets.
 8. Vérification des messages de commit (format, aucune attribution d'outil). Les commits de fusion créés par GitHub (« Merge pull request #… ») sont dispensés du format, pas de l'interdiction d'attribution.
 9. Documentation à jour pour les zones modifiées (`scripts/check-docs-impact.ts`).
@@ -50,4 +50,4 @@ Une PR ne se fusionne que si tout est vert.
 Code conforme aux docs, tests écrits et verts, documentation mise à jour dans la même PR, PR relue et fusionnée.
 
 ---
-_Dernière révision : 19/12/2026_
+_Dernière révision : 20/12/2026_

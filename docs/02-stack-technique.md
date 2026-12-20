@@ -104,12 +104,12 @@ flowchart TB
 
 Vitest (unitaires et intégration), Playwright (parcours web et caisse), Testcontainers ou base PostgreSQL éphémère en CI.
 
-## Infrastructure (à confirmer au moment du déploiement)
+## Infrastructure ([ADR 0011](adr/0011-hebergement-plateformes-gerees.md), 20/12/2026)
 
-- Web : hébergeur Next.js managé (ex. Vercel).
-- API + PostgreSQL : plateforme managée (ex. Railway, Fly.io, Render) ou VPS, au plus près de l'Afrique de l'Ouest pour la latence.
-- CI/CD : GitHub Actions.
-- Le choix final fera l'objet d'un ADR.
+- Web : Vercel, région Francfort.
+- API + PostgreSQL : Render, région Francfort (`render.yaml`, image `apps/api/Dockerfile`, migrations avant chaque déploiement).
+- Suivi des erreurs : Sentry (région Europe), alimenté par l'API sans SDK (`SENTRY_DSN`).
+- CI/CD : GitHub Actions ; la CI construit aussi l'image Docker de l'API.
 
 ## Versions figées (étape 0, 19/12/2026)
 
@@ -176,4 +176,4 @@ Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont fig�
 ORM ou framework HTTP supplémentaire, autre bibliothèque d'état, CSS-in-JS, GraphQL, microservices, Redis, file de messages externe, base NoSQL.
 
 ---
-_Dernière révision : 20/12/2026 (étape 6 : impression)_
+_Dernière révision : 20/12/2026_
