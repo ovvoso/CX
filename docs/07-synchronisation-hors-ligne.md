@@ -6,7 +6,7 @@ La caisse fonctionne **toute une journée sans internet** et se synchronise dès
 
 ## Principe : écriture locale + file de mutations
 
-1. Toute action à la caisse (créer une commande, encaisser, clôturer…) est écrite **dans SQLite local**, dans une transaction qui ajoute aussi une ligne dans la table `outbox`.
+1. Toute action à la caisse (créer une commande, encaisser, clôturer…) est écrite **dans SQLite local**, en **une seule insertion** dans le journal d'actions (`journal`), qui sert à la fois d'enregistrement local et de file d'envoi (`outbox`) : une action ne peut pas être enregistrée sans être envoyable ([ADR 0010](adr/0010-journal-local-unique.md)).
 2. Chaque mutation a un **identifiant unique** (UUIDv7) qui sert de clé d'idempotence, un type (`order.created`, `payment.recorded`…), une charge utile validée par Zod (`packages/contracts`) et l'heure locale.
 3. Le module `packages/sync` envoie les mutations **dans l'ordre**, par lots, à `POST /sync/push`.
 4. Le serveur applique chaque mutation **une seule fois** (il mémorise les identifiants déjà traités) et répond, pour chacune : acceptée, déjà traitée, ou refusée avec un code.
@@ -18,11 +18,10 @@ La caisse fonctionne **toute une journée sans internet** et se synchronise dès
 flowchart TB
   subgraph Caisse["Caisse (apps/pos)"]
     UI["Écran de caisse"] --> DOM["domain<br/>calcule les totaux"]
-    DOM --> TX{{"Transaction SQLite"}}
-    TX --> LOC[("Tables locales<br/>orders · payments…")]
-    TX --> OUT[("outbox<br/>mutations en attente")]
-    OUT --> SYNC["packages/sync"]
-    SYNC -- applique les changements reçus --> LOC
+    DOM --> J[("journal SQLite<br/>une insertion par action<br/>= file d'envoi")]
+    J --> SYNC["packages/sync"]
+    J --> ETAT["État du jour<br/>recalculé"]
+    SYNC -- range menu, prix, personnel --> KV[("key_values")]
   end
   subgraph Serveur["Serveur (apps/api)"]
     PUSH["POST /sync/push"]
@@ -44,15 +43,14 @@ sequenceDiagram
   autonumber
   actor K as Caissier
   participant P as Caisse
-  participant L as SQLite local
-  participant Q as Outbox
+  participant Q as Journal SQLite (file d'envoi)
+  participant L as key_values (référentiels)
   participant A as API
   participant D as PostgreSQL
 
   Note over P,A: Internet coupé
   K->>P: vend 2 burgers, paie en espèces
-  P->>L: écrit la commande et le paiement
-  P->>Q: ajoute 2 mutations (id UUIDv7)
+  P->>Q: écrit 2 actions dans le journal (id UUIDv7)
   P-->>K: ticket imprimé, vente terminée
   P--xA: tentative d'envoi échoue, nouvel essai plus tard
 
@@ -61,10 +59,10 @@ sequenceDiagram
   A->>D: mutation déjà traitée ? non → appliquer
   A->>D: enregistrer l'id dans processed_mutations
   A-->>P: accepted ×2
-  P->>Q: retire les mutations acceptées
+  P->>Q: marque les actions comme envoyées
   P->>A: GET /sync/pull?cursor=…
   A-->>P: nouveaux prix, produits, employés + nouveau curseur
-  P->>L: met à jour les référentiels locaux
+  P->>L: range les nouveaux référentiels
 ```
 
 ### Vie d'une mutation
@@ -108,6 +106,13 @@ Schémas Zod dans `packages/contracts/src/sync.ts`. Les deux routes exigent le j
 Réponse : pour chaque mutation, `accepted`, `already_processed` (déjà reçue, rien n'est refait) ou `rejected` avec un code (`INCONSISTENT_ORDER`, `INVALID_RECEIPT_NUMBER`, `RECEIPT_NUMBER_TAKEN`, `NOT_FOUND`…). Un refus est mémorisé : un renvoi reçoit le même refus. Une panne du serveur (erreur 5xx) n'est pas mémorisée : la caisse renverra le lot. Chaque action étant idempotente par son propre identifiant, un arrêt du serveur entre l'application et la mémorisation est sans effet.
 
 **`GET /v1/sync/pull?cursor=…`** : menu de la caisse, personnel actif (PIN hachés), fuseau du restaurant, code de la caisse et dernier numéro de ticket du jour (pour reprendre la numérotation après une réinstallation). Le curseur est l'empreinte (SHA-256) du menu et du personnel : si la caisse envoie l'empreinte actuelle, `menu` et `staff` valent `null`.
+
+## Côté caisse (`packages/db-local`, `packages/sync`)
+
+- `createSyncEngine` : `record` écrit une action dans le journal (jamais de réseau) ; `sync` envoie les actions `pending` dans l'ordre, par lots de 100, puis appelle `/sync/pull`. `accepted` et `already_processed` passent l'action à `sent` ; `rejected` la met de côté avec son code ; une réponse manquante la laisse en attente. Un seul échange à la fois.
+- Panne de réseau ou de serveur : tout reste en attente, l'essai est compté. Jeton refusé : état `unauthorized`, la boucle s'arrête (caisse révoquée).
+- `startSyncLoop` : échange au démarrage puis toutes les 30 s ; hors ligne, nouvel essai après 5 s, 10 s, 20 s… jusqu'à 2 minutes.
+- Le curseur de `/sync/pull` et l'heure du dernier échange sont gardés dans `key_values`.
 
 ## Qui fait foi
 

@@ -1,7 +1,9 @@
 /**
- * @cx/db-local — Schéma Drizzle SQLite de la caisse (données locales, outbox, état de synchro).
- *
- * Vide à l'étape 0 (socle). Le contenu arrive aux étapes suivantes de
- * docs/13-feuille-de-route.md.
+ * @cx/db-local — Base locale SQLite de la caisse : journal d'actions (qui sert aussi de file
+ * d'envoi) et petites valeurs persistantes. Voir docs/07.
  */
-export {};
+export * from "./executor.ts";
+export * from "./journal.ts";
+export * from "./key-values.ts";
+export * from "./migrations.ts";
+export * from "./schema.ts";

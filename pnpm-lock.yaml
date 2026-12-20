@@ -432,6 +432,9 @@ importers:
       '@cx/domain':
         specifier: workspace:*
         version: link:../domain
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(kysely@0.29.10)(postgres@4.3.0)
     devDependencies:
       '@cx/config':
         specifier: workspace:*

@@ -235,7 +235,7 @@ sequenceDiagram
 ## Base locale (caisse)
 
 - Côté serveur, la table technique `processed_mutations` (id de mutation, appareil, date, résultat) garantit qu'une mutation n'est appliquée qu'une fois.
-- Même modèle simplifié, plus deux tables techniques : `outbox` (mutations à envoyer) et `sync_state` (curseurs de synchronisation).
+- Côté caisse (SQLite, `packages/db-local`, [ADR 0010](adr/0010-journal-local-unique.md)) : un **journal d'actions** `journal` (position, id de mutation, type, charge utile JSON, heure, statut `pending` / `sent` / `rejected`, essais, erreur) et une table `key_values` (curseur de synchro, référentiels reçus, compteur de tickets). Chaque action est **une seule insertion**, qui sert aussi de file d'envoi : pas de transaction à répartir sur plusieurs appels. L'état du jour se recalcule depuis le journal. Migrations dans `migrations.ts`, version gardée dans `PRAGMA user_version`.
 - Voir [07 — Hors ligne et synchronisation](07-synchronisation-hors-ligne.md).
 
 ## Mise en œuvre (étape 2a)
