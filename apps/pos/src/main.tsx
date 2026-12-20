@@ -6,6 +6,7 @@ import { DEMO_DEVICE, DEMO_TOKEN } from "./lib/demo/demo-data.ts";
 import { startCaisse, stopCaisse, useCaisse } from "./lib/local/store.ts";
 import { resumePrinting } from "./lib/printing/queue.ts";
 import { useSession } from "./lib/session.ts";
+import { startUpdateChecks } from "./lib/updates.ts";
 import { deviceVault } from "./lib/vault.ts";
 import { router } from "./router.tsx";
 
@@ -50,6 +51,8 @@ async function start() {
       void resumePrinting();
     }
   });
+  // Application installée : nouvelle version proposée au manager (docs/06, mises à jour signées).
+  startUpdateChecks();
   const root = document.getElementById("root");
   if (root === null) {
     throw new Error("Élément #root introuvable");

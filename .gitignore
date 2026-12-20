@@ -13,3 +13,4 @@ target/
 Thumbs.db
 *.sqlite
 *.db
+apps/pos/src-tauri/tauri.release.json

@@ -25,10 +25,22 @@ Le même code est emballé dans une application native (`src-tauri/`). Le jeton 
 - Prérequis : Rust stable (`rustup`), et sous Windows les outils de build C++ de Visual Studio et WebView2 (déjà présent sur Windows 10/11).
 - `pnpm --filter @cx/pos tauri dev` : fenêtre native branchée sur le serveur Vite.
 - `pnpm --filter @cx/pos tauri build` : installateurs `.msi` et `.exe` dans `src-tauri/target/release/bundle/`. Pour viser l'API de production : `VITE_API_URL=https://… pnpm --filter @cx/pos tauri build`.
-- La CI (« Caisse Windows ») construit les installateurs sur Windows et les joint au run pendant 14 jours. Ils ne sont pas encore signés (étape 8) : Windows affiche un avertissement SmartScreen.
+- La CI (« Caisse Windows ») construit les installateurs sur Windows et les joint au run pendant 14 jours, pour essayer. Ils ne contiennent pas la mise à jour automatique : seules les versions publiées (ci-dessous) l'ont.
 - L'identifiant `com.cxcaisse.app` est provisoire, lié au choix du nom de domaine.
 - Android : `pnpm --filter @cx/pos tauri android init` puis `tauri android build --apk --target aarch64 armv7` (prérequis : SDK et NDK Android, `ANDROID_HOME` et `NDK_HOME`, Java 17). Le projet Android (`src-tauri/gen/android`) est généré, pas versionné.
-- La CI (« Caisse Android ») construit un APK universel (tablettes ARM 64 et 32 bits) et le signe avec une clé de test jetable : il s'installe pour essayer (autoriser les sources inconnues), mais chaque nouvelle version demande de désinstaller la précédente. La vraie signature arrive à l'étape 8.
+- La CI (« Caisse Android ») construit un APK universel (tablettes ARM 64 et 32 bits) et le signe avec une clé de test jetable : il s'installe pour essayer (autoriser les sources inconnues), mais chaque nouvelle version demande de désinstaller la précédente. Les versions publiées (ci-dessous) utilisent la vraie clé.
+
+## Publier une version
+
+Le workflow « Caisse versions » part quand on pousse une étiquette `pos-vX.Y.Z` (par exemple `git tag pos-v0.2.0 && git push origin pos-v0.2.0`). Il construit l'installateur Windows et l'APK Android visant l'API en ligne, les signe, et crée une version GitHub avec `latest.json`. Les caisses Windows la voient en moins de 6 h ; un manager l'installe depuis le bouton « Mise à jour » de l'écran de vente (panier vide), et la caisse redémarre. Sur Android, on installe le nouvel APK par-dessus l'ancien.
+
+À faire une seule fois, dans GitHub (Settings › Secrets and variables › Actions) :
+
+1. Clé de mise à jour : `pnpm --filter @cx/pos tauri signer generate -w ~/.tauri/cx-caisse.key` (choisir un mot de passe). Secrets `TAURI_SIGNING_PRIVATE_KEY` (contenu du fichier `.key`) et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` ; variable `TAURI_UPDATER_PUBKEY` (contenu du fichier `.key.pub`).
+2. Clé Android : `keytool -genkeypair -keystore cx-caisse.jks -alias cx-caisse -keyalg RSA -keysize 4096 -validity 10000`. Secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 cx-caisse.jks`), `ANDROID_KEYSTORE_PASSWORD` et `ANDROID_KEY_ALIAS` (`cx-caisse`).
+3. Variable `CX_API_URL` : adresse de l'API en ligne (`https://…`).
+
+Garder les deux clés et leurs mots de passe hors du dépôt, dans un coffre de mots de passe : les perdre oblige à réinstaller chaque caisse (docs/06). Les versions de la caisse portent leur propre étiquette : la « dernière version » GitHub doit rester une version de la caisse.
 
 ## Commandes
 

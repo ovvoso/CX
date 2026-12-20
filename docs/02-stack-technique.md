@@ -147,6 +147,7 @@ Vitest (unitaires et intégration), Playwright (parcours web et caisse), Testcon
 | Tauri (crate) / @tauri-apps/api / @tauri-apps/cli | 2.13.1 / 2.13.0 / 2.13.1 (étape 4, application installée) |
 | keyring (crate Rust) | 3.6 (étape 4, jeton d'appareil dans le coffre de Windows) |
 | tauri-plugin-sql (crate, fonction `sqlite`) / @tauri-apps/plugin-sql | 2.7.0 / 2.7.0 (étape 5, base locale de l'application installée) |
+| tauri-plugin-updater / @tauri-apps/plugin-updater, tauri-plugin-process / @tauri-apps/plugin-process | 2.14.1 / 2.14.1, 2.4.0 / 2.4.0 (étape 8, mise à jour automatique signée de la caisse Windows, puis redémarrage) |
 | sql.js | 1.17.0 (étape 5, base locale en mode navigateur ; @types/sql.js 1.16.1) |
 | windows (crate Rust, Windows seulement) | 0.62.2 (étape 6, envoi des tickets bruts au spouleur d'impression) |
 | Rust | stable (édition 2024) |
