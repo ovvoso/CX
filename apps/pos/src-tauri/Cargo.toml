@@ -24,6 +24,9 @@ tauri-plugin-sql = { version = "2.7.0", features = ["sqlite"] }
 # Windows, Secret Service sur Linux (développement).
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 keyring = { version = "3.6", features = ["windows-native", "apple-native", "sync-secret-service", "crypto-rust"] }
+# Mises à jour automatiques signées (docs/06) et redémarrage après la mise à jour.
+tauri-plugin-updater = "2.14.1"
+tauri-plugin-process = "2.4.0"
 
 # Impression USB sous Windows : envoi des octets bruts au spouleur (docs/08).
 [target.'cfg(windows)'.dependencies]

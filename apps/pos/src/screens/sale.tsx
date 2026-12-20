@@ -14,6 +14,7 @@ import { PrinterSettingsDialog } from "../components/printer-settings.tsx";
 import { CategoryBar, ProductGrid } from "../components/product-grid.tsx";
 import { SalesDialog } from "../components/sales-dialog.tsx";
 import { SyncIndicator } from "../components/sync-indicator.tsx";
+import { UpdateButton } from "../components/update-button.tsx";
 import { errorMessage } from "../lib/api.ts";
 import { useCart } from "../lib/cart-store.ts";
 import { useCaisse } from "../lib/local/store.ts";
@@ -51,6 +52,7 @@ export function SaleScreen() {
               </Button>
             </>
           ) : null}
+          {manager ? <UpdateButton /> : null}
           {manager ? (
             <Button variant="secondary" onClick={() => setPrinterSettings(true)}>
               <Printer size={18} aria-hidden="true" /> Imprimante

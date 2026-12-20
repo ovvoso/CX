@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "desktop",
+  "description": "Ordinateur seulement : chercher, installer une mise à jour signée et redémarrer (docs/06).",
+  "windows": ["main"],
+  "platforms": ["windows", "linux", "macOS"],
+  "permissions": ["updater:default", "process:allow-restart"]
+}

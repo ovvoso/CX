@@ -1,0 +1,186 @@
+name: Caisse versions
+
+# Publie une version de la caisse quand une étiquette pos-vX.Y.Z est poussée :
+# - installateur Windows (nsis, msi) signé pour la mise à jour automatique (clé Tauri) ;
+# - APK Android signé avec la clé de publication du restaurant (stable d'une version à l'autre) ;
+# - une version GitHub avec latest.json, que les caisses Windows consultent toutes les 6 h.
+# Réglages à faire une fois dans le dépôt : voir apps/pos/README.md (section « Publier une version »).
+
+on:
+  push:
+    tags: ["pos-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caisse-versions-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  VITE_API_URL: ${{ vars.CX_API_URL }}
+
+jobs:
+  version:
+    name: Numéro de version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - id: v
+        name: Lire et vérifier l'étiquette
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#pos-v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::L'étiquette doit avoir la forme pos-vX.Y.Z (reçu : $TAG)"
+            exit 1
+          fi
+          if [ -z "$VITE_API_URL" ]; then
+            echo "::error::Variable de dépôt CX_API_URL manquante (adresse de l'API en ligne)"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  windows:
+    name: Windows (nsis, msi)
+    needs: version
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/pos/src-tauri
+      - run: pnpm install --frozen-lockfile
+      - name: Configuration de la version
+        shell: bash
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ] || [ -z "$UPDATER_PUBKEY" ]; then
+            echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY ou variable TAURI_UPDATER_PUBKEY manquant"
+            exit 1
+          fi
+          jq -n --arg v "$VERSION" --arg k "$UPDATER_PUBKEY" \
+            --arg u "https://github.com/${{ github.repository }}/releases/latest/download/latest.json" \
+            '{version: $v, bundle: {createUpdaterArtifacts: true},
+              plugins: {updater: {pubkey: $k, endpoints: [$u], windows: {installMode: "passive"}}}}' \
+            > apps/pos/src-tauri/tauri.release.json
+          cat apps/pos/src-tauri/tauri.release.json
+      - name: Build signé
+        run: pnpm --filter @cx/pos tauri build --config src-tauri/tauri.release.json
+      - name: Fichiers de la version
+        shell: bash
+        run: |
+          BUNDLE=apps/pos/src-tauri/target/release/bundle
+          mkdir out
+          cp "$BUNDLE"/nsis/*_x64-setup.exe "out/cx-caisse_${VERSION}_x64-setup.exe"
+          cp "$BUNDLE"/nsis/*_x64-setup.exe.sig "out/cx-caisse_${VERSION}_x64-setup.exe.sig"
+          cp "$BUNDLE"/msi/*_x64_*.msi "out/cx-caisse_${VERSION}_x64.msi"
+          ls -l out
+      - uses: actions/upload-artifact@v5
+        with:
+          name: version-windows
+          path: out/*
+          if-no-files-found: error
+          retention-days: 7
+
+  android:
+    name: Android (APK signé)
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/pos/src-tauri
+      - run: pnpm install --frozen-lockfile
+      - name: Projet Android
+        working-directory: apps/pos
+        run: |
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          NDK_HOME="$ANDROID_NDK_LATEST_HOME" pnpm tauri android init --ci --skip-targets-install
+      - name: Build de l'APK
+        working-directory: apps/pos
+        run: |
+          jq -n --arg v "$VERSION" '{version: $v}' > src-tauri/tauri.release.json
+          pnpm tauri android build --apk --target aarch64 armv7 --ci --config src-tauri/tauri.release.json
+      - name: Signature avec la clé de publication
+        working-directory: apps/pos/src-tauri/gen/android/app/build/outputs/apk/universal/release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::error::Secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD ou ANDROID_KEY_ALIAS manquants"
+            exit 1
+          fi
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          "$BUILD_TOOLS/zipalign" -f 4 app-universal-release-unsigned.apk aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --out "cx-caisse_${VERSION}.apk" aligned.apk
+          "$BUILD_TOOLS/apksigner" verify "cx-caisse_${VERSION}.apk"
+          rm "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: version-android
+          path: apps/pos/src-tauri/gen/android/app/build/outputs/apk/universal/release/cx-caisse_*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  publier:
+    name: Version GitHub et latest.json
+    needs: [version, windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: out
+          merge-multiple: true
+      - name: latest.json (mise à jour automatique Windows)
+        run: |
+          SETUP="cx-caisse_${VERSION}_x64-setup.exe"
+          jq -n --arg v "$VERSION" --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg s "$(cat "out/$SETUP.sig")" \
+            --arg u "https://github.com/$GH_REPO/releases/download/$TAG/$SETUP" \
+            '{version: $v, notes: ("CX Caisse " + $v), pub_date: $d,
+              platforms: {"windows-x86_64": {signature: $s, url: $u}}}' > out/latest.json
+          cat out/latest.json
+      - name: Publier la version
+        run: |
+          gh release create "$TAG" --title "CX Caisse $VERSION" --notes "Caisse CX version $VERSION." \
+            out/cx-caisse_* out/latest.json
