@@ -10,6 +10,7 @@ const ACTIONS: Record<RejectedAction["type"], string> = {
   "order.created": "Vente",
   "payment.recorded": "Paiement",
   "order.cancelled": "Annulation",
+  "cash_session.closed": "Clôture de caisse",
 };
 
 const NONE: readonly RejectedAction[] = [];

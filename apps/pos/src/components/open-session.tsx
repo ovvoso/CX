@@ -1,15 +1,19 @@
 import { formatGnf } from "@cx/domain";
 import { Alert, Button, Card, Field, Input } from "@cx/ui";
+import { FileText } from "lucide-react";
 import { useState } from "react";
 import { v7 as uuidv7 } from "uuid";
 import { errorMessage } from "../lib/api.ts";
 import { useCaisse } from "../lib/local/store.ts";
 import { useSession } from "../lib/session.ts";
+import { ClosingReport } from "./close-session.tsx";
 
 /** Début de journée : on compte le fond de caisse avant la première vente. */
 export function OpenSession() {
   const staff = useSession((state) => state.staff);
   const caisse = useCaisse((store) => store.caisse);
+  const lastClosed = useCaisse((store) => store.state?.day.closed ?? null);
+  const [report, setReport] = useState(false);
   const [value, setValue] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +56,14 @@ export function OpenSession() {
         </Button>
       </form>
       {error !== null ? <Alert>{error}</Alert> : null}
+      {lastClosed !== null ? (
+        <Button variant="ghost" onClick={() => setReport(true)}>
+          <FileText size={18} aria-hidden="true" /> Dernier rapport de clôture
+        </Button>
+      ) : null}
+      {report && lastClosed !== null ? (
+        <ClosingReport closed={lastClosed} duplicate onDone={() => setReport(false)} />
+      ) : null}
     </Card>
   );
 }

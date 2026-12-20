@@ -102,6 +102,7 @@ Schémas Zod dans `packages/contracts/src/sync.ts`. Les deux routes exigent le j
 | `order.created` | commande complète : lignes figées (prix affichés), remise, totaux, **numéro de ticket et date comptable attribués par la caisse** | Calculs vérifiés par `@cx/domain` (`verifyOrderTotals`) ; numéro préfixé par le code de cette caisse et libre ce jour-là ; écart avec le menu actuel tracé (`order.price_drift`), jamais refusé |
 | `payment.recorded` | paiement + id de commande | Mêmes règles qu'en ligne (rendu, reste à payer) |
 | `order.cancelled` | id de commande, employé, motif | Mêmes règles qu'en ligne |
+| `cash_session.closed` | id de session, employé, espèces comptées, motif de l'écart, manager qui valide | Mêmes règles qu'en ligne (aucune vente à encaisser, motif et manager si écart) ; l'heure de clôture est celle de la caisse |
 
 Réponse : pour chaque mutation, `accepted`, `already_processed` (déjà reçue, rien n'est refait) ou `rejected` avec un code (`INCONSISTENT_ORDER`, `INVALID_RECEIPT_NUMBER`, `RECEIPT_NUMBER_TAKEN`, `NOT_FOUND`…). Un refus est mémorisé : un renvoi reçoit le même refus. Une panne du serveur (erreur 5xx) n'est pas mémorisée : la caisse renverra le lot. Chaque action étant idempotente par son propre identifiant, un arrêt du serveur entre l'application et la mémorisation est sans effet.
 
@@ -117,13 +118,13 @@ Réponse : pour chaque mutation, `accepted`, `already_processed` (déjà reçue,
 ## Dans l'application de caisse (`apps/pos/src/lib/local`)
 
 - **Base** : module SQL de Tauri dans l'application installée ; en mode navigateur (PWA de secours, mode démo, développement), le même SQLite en WebAssembly (sql.js), recopié dans IndexedDB après chaque écriture, avant que la vente ne soit affichée comme enregistrée. Une base par caisse activée.
-- **Gestes** (`caisse.ts`) : ouvrir la caisse, vendre, encaisser, annuler écrivent chacun une action du journal, l'une après l'autre (deux ventes ne peuvent pas prendre le même numéro). Les règles de `@cx/domain` sont vérifiées avant l'écriture ; refaire un geste avec le même identifiant ne fait rien de plus.
+- **Gestes** (`caisse.ts`) : ouvrir la caisse, vendre, encaisser, annuler, clôturer écrivent chacun une action du journal, l'une après l'autre (deux ventes ne peuvent pas prendre le même numéro). Les règles de `@cx/domain` sont vérifiées avant l'écriture ; refaire un geste avec le même identifiant ne fait rien de plus.
 - **État du jour** (`day.ts`) : session ouverte, ventes (payées, en cours, annulées) et espèces attendues sont recalculées à partir du journal à chaque changement. Rien d'autre n'est rangé.
 - **Numéro de ticket** : compteur du jour dans `key_values`, jour calculé dans le fuseau du restaurant (reçu par `/sync/pull`, `Africa/Conakry` par défaut). À chaque `/sync/pull`, la caisse garde le plus grand des deux compteurs, le sien et celui du serveur : une caisse réinstallée ne redonne pas un numéro déjà utilisé.
 - **Menu, personnel et en-tête des tickets** : rangés dans `key_values` à chaque `/sync/pull` qui en apporte ; la caisse s'en sert hors ligne. Une caisse qui n'a jamais été synchronisée l'affiche et attend le réseau.
 - **Envoi** : tout de suite après chaque geste (sans l'attendre), au démarrage, toutes les 30 s, et dès que le navigateur signale le retour du réseau.
 - **Actions refusées** : listées à côté de l'indicateur (« n refusées »), avec le numéro de ticket et le motif, pour le manager.
-- Le journal n'est pas encore purgé : les actions envoyées seront effacées après la clôture de caisse (étape 7).
+- **Purge du journal** : à l'ouverture de la session suivante, les actions déjà reçues par le serveur sont effacées (`pruneSent`). Celles qui restent à envoyer ou qui ont été refusées sont gardées. Jusque-là, la caisse garde la session clôturée et peut réimprimer son rapport.
 
 ## Qui fait foi
 

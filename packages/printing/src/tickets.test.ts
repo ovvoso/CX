@@ -1,6 +1,7 @@
 import type { OrderView } from "@cx/contracts";
 import { describe, expect, it } from "vitest";
 import {
+  closingTicket,
   customerTicket,
   ESCPOS,
   encodeEscPos,
@@ -137,6 +138,56 @@ describe("ticket cuisine", () => {
     expect(renderText(kitchenTicket({ order, timezone: "UTC", duplicate: true }))).toContain(
       "DUPLICATA",
     );
+  });
+});
+
+describe("ticket de clôture", () => {
+  const closing = {
+    restaurant,
+    openedAt: "2026-12-20T08:00:00.000Z",
+    openedBy: "Mamadou Bah",
+    closedAt: "2026-12-20T22:15:00.000Z",
+    closedBy: "Mamadou Bah",
+    approvedBy: "Kadiatou Diallo",
+    orders: [
+      order,
+      { ...order, id: id(20), number: "01-0043", status: "cancelled" as const, payments: [] },
+      { ...order, id: id(21), number: "01-0044" },
+    ],
+    openingFloat: 100_000,
+    expectedCash: 206_000,
+    countedCash: 201_000,
+    totalsByMethod: { cash: 106_000, orange_money: 40_000, mtn_momo: 0 },
+    varianceReason: "Erreur de rendu",
+    timezone: "Africa/Conakry",
+  };
+
+  it("résume la session : ventes, moyens de paiement, écart et motif", async () => {
+    const ticket = closingTicket(closing);
+    const text = renderText(ticket);
+    await expect(text).toMatchFileSnapshot("__snapshots__/ticket-cloture.txt");
+    expect(text).toContain("Tickets 01-0042 à 01-0044");
+    expect(text).toContain("Validé par Kadiatou Diallo");
+    expect(ticket.openDrawer).toBe(false);
+    for (const line of layoutTicket(ticket)) {
+      expect(line.text.length).toBeLessThanOrEqual(line.large ? LINE_WIDTH / 2 : LINE_WIDTH);
+    }
+  });
+
+  it("sans écart ni vente : pas de motif, pas de tickets", () => {
+    const text = renderText(
+      closingTicket({
+        ...closing,
+        orders: [],
+        countedCash: 206_000,
+        approvedBy: null,
+        duplicate: true,
+      }),
+    );
+    expect(text).not.toContain("Motif");
+    expect(text).not.toContain("Tickets");
+    expect(text).toContain("DUPLICATA");
+    expect(renderText(closingTicket({ ...closing, countedCash: 210_000 }))).toContain("excédent");
   });
 });
 

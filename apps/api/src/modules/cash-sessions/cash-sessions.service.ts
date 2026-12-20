@@ -147,6 +147,7 @@ export function closeSession(
   device: DeviceActor,
   sessionId: string,
   input: CloseCashSessionInput,
+  at: Date = new Date(),
 ): Promise<CashSessionView> {
   return withRestaurant(db, device.restaurantId, async (tx) => {
     const existing = await requireSession(tx, sessionId);
@@ -169,7 +170,7 @@ export function closeSession(
     if (closing.variance !== 0) {
       await assertApprover(tx, input.approvedBy);
     }
-    const closedAt = new Date();
+    const closedAt = at;
     await closeSessionRow(tx, sessionId, {
       closedBy: input.staffMemberId,
       closedAt,

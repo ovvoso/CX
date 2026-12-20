@@ -281,3 +281,87 @@ describe("caisse hors ligne", () => {
     expect(caisse.getState().sync.pending).toBe(2);
   });
 });
+
+describe("clôture de caisse", () => {
+  async function dayWithOneSale() {
+    const caisse = await start();
+    await caisse.openSession({ id: id(1), staffMemberId: cashier, openingFloat: 50_000 });
+    const lines = [buildOrderLine(coca, 2, [])];
+    const order = await caisse.sell({ id: id(2), staffMemberId: cashier, type: "counter", lines });
+    return { caisse, order };
+  }
+
+  it("refuse tant qu'une vente reste à encaisser, puis clôture sans écart", async () => {
+    const { caisse, order } = await dayWithOneSale();
+    const close = { id: id(9), staffMemberId: cashier, varianceReason: null, approvedBy: null };
+    await expect(caisse.closeSession({ ...close, countedCash: 50_000 })).rejects.toMatchObject({
+      code: "OPEN_ORDERS_REMAIN",
+    });
+    await caisse.pay(order.id, {
+      id: id(3),
+      staffMemberId: cashier,
+      payment: { method: "cash", amountReceived: order.total },
+    });
+    const closed = await caisse.closeSession({ ...close, countedCash: 50_000 + order.total });
+    expect(closed).toMatchObject({ variance: 0, approvedBy: null, closedBy: cashier });
+    expect(closed?.orders.map((o) => o.number)).toEqual(["01-0001"]);
+    const day = caisse.getState().day;
+    expect(day.session).toBeNull();
+    expect(day.orders).toHaveLength(0);
+    expect(day.closed?.summary.expectedCash).toBe(50_000 + order.total);
+  });
+
+  it("exige un motif et un manager quand le compte ne tombe pas juste", async () => {
+    const { caisse, order } = await dayWithOneSale();
+    await caisse.pay(order.id, {
+      id: id(3),
+      staffMemberId: cashier,
+      payment: { method: "cash", amountReceived: order.total },
+    });
+    const short = { id: id(9), staffMemberId: cashier, countedCash: 45_000 + order.total };
+    await expect(
+      caisse.closeSession({ ...short, varianceReason: "  ", approvedBy: null }),
+    ).rejects.toBeInstanceOf(DomainError);
+    await expect(
+      caisse.closeSession({ ...short, varianceReason: "Erreur de rendu", approvedBy: null }),
+    ).rejects.toMatchObject({ code: "APPROVAL_REQUIRED" });
+    const manager = DEMO_STAFF.find((s) => s.role === "manager")?.id ?? "";
+    const closed = await caisse.closeSession({
+      ...short,
+      varianceReason: "Erreur de rendu",
+      approvedBy: manager,
+    });
+    expect(closed).toMatchObject({ variance: -5_000, varianceReason: "Erreur de rendu" });
+    expect(caisse.getState().sync.pending).toBe(4);
+  });
+
+  it("vide le journal envoyé à l'ouverture suivante, sans perdre ce qui reste à envoyer", async () => {
+    const { caisse, order } = await dayWithOneSale();
+    await caisse.pay(order.id, {
+      id: id(3),
+      staffMemberId: cashier,
+      payment: { method: "cash", amountReceived: order.total },
+    });
+    await caisse.closeSession({
+      id: id(9),
+      staffMemberId: cashier,
+      countedCash: 50_000 + order.total,
+      varianceReason: null,
+      approvedBy: null,
+    });
+    await caisse.sync();
+    expect(server.received).toHaveLength(4);
+    await caisse.openSession({ id: id(10), staffMemberId: cashier, openingFloat: 20_000 });
+    const restarted = await start();
+    expect(restarted.getState().day).toMatchObject({ closed: null, orders: [] });
+    expect(restarted.getState().day.session?.id).toBe(id(10));
+    expect(restarted.getState().sync.pending).toBe(1);
+    const next = await restarted.sell({
+      id: id(11),
+      staffMemberId: cashier,
+      type: "counter",
+      lines: [buildOrderLine(coca, 1, [])],
+    });
+    expect(next.number).toBe("01-0002");
+  });
+});

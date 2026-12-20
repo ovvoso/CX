@@ -18,11 +18,13 @@ import {
   listActions,
   localDatabase,
   migrate,
+  pruneSent,
   type SqlExecutor,
   setValue,
 } from "@cx/db-local";
 import {
   businessDateOf,
+  closeCashSession,
   computeOrderTotals,
   formatReceiptNumber,
   mergeReceiptCounter,
@@ -260,12 +262,10 @@ export async function openCaisse(options: CaisseOptions) {
     openSession(input: { id: string; staffMemberId: string; openingFloat: number }) {
       return serial(async () => {
         if (state.day.session === null) {
-          await record({
-            id: input.id,
-            type: "cash_session.opened",
-            occurredAt: now().toISOString(),
-            payload: input,
-          });
+          const occurredAt = now().toISOString();
+          // Les actions des sessions déjà clôturées et reçues par le serveur ne servent plus.
+          await pruneSent(db, occurredAt);
+          await record({ id: input.id, type: "cash_session.opened", occurredAt, payload: input });
         }
         return state.day.session;
       });
@@ -324,6 +324,52 @@ export async function openCaisse(options: CaisseOptions) {
           payload: { ...input, orderId },
         });
         return requireOrder(orderId);
+      });
+    },
+
+    /**
+     * Clôture : espèces comptées, écart calculé par le domaine. Un écart exige un motif et la
+     * validation d'un manager (`approvedBy`). Impossible tant qu'une vente reste à encaisser.
+     */
+    closeSession(input: {
+      id: string;
+      staffMemberId: string;
+      countedCash: number;
+      varianceReason: string | null;
+      approvedBy: string | null;
+    }) {
+      return serial(async () => {
+        const { session, summary, orders } = state.day;
+        if (session === null || summary === null) {
+          throw new CaisseError("NO_OPEN_CASH_SESSION", "Aucune caisse ouverte à clôturer.");
+        }
+        if (orders.some((order) => order.status === "open")) {
+          throw new CaisseError(
+            "OPEN_ORDERS_REMAIN",
+            "Encaissez ou annulez les ventes en cours avant la clôture.",
+          );
+        }
+        const reason = input.varianceReason?.trim() || null;
+        const closing = closeCashSession(summary.expectedCash, input.countedCash, reason);
+        if (closing.variance !== 0 && input.approvedBy === null) {
+          throw new CaisseError(
+            "APPROVAL_REQUIRED",
+            "Un écart de caisse doit être validé par un manager.",
+          );
+        }
+        await record({
+          id: input.id,
+          type: "cash_session.closed",
+          occurredAt: now().toISOString(),
+          payload: {
+            sessionId: session.id,
+            staffMemberId: input.staffMemberId,
+            countedCash: closing.countedCash,
+            varianceReason: reason,
+            approvedBy: closing.variance === 0 ? null : input.approvedBy,
+          },
+        });
+        return state.day.closed;
       });
     },
 
