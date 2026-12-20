@@ -7,6 +7,7 @@ import {
   categorySchema,
   type Device,
   type DeviceRegistration,
+  dailyReportSchema,
   deviceRegistrationSchema,
   deviceSchema,
   menuProductSchema,
@@ -173,3 +174,18 @@ export const useDeleteStaff = (restaurantId: string) =>
   useStaffMutation(restaurantId, (base, id: string) =>
     apiRequest(`${base}/${id}`, z.undefined(), { method: "DELETE" }),
   );
+
+/* ---------- Rapports ---------- */
+
+/** Rapport d'une journée ; sans date, la journée en cours du restaurant. */
+export function useDailyReport(restaurantId: string, date: string | null) {
+  return useQuery({
+    queryKey: ["restaurants", restaurantId, "reports", "daily", date] as const,
+    queryFn: () =>
+      apiRequest(
+        `/v1/restaurants/${restaurantId}/reports/daily${date === null ? "" : `?date=${date}`}`,
+        dailyReportSchema,
+      ),
+    placeholderData: (previous) => previous,
+  });
+}

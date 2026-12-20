@@ -4,7 +4,7 @@ Site, back-office et super-admin (Next.js, App Router).
 
 - **Dépend de** : `@cx/contracts`, `@cx/ui`. Jamais de base ni de domaine : tout passe par l'API (docs/01).
 - **Relais vers l'API** : `/api/auth/*` et `/v1/*` sont relayés vers `API_URL` (`next.config.ts`).
-- **Pages** : `/connexion`, `/inscription`, `/restaurants` (choix), `/r/{restaurantId}` (accueil), `/r/{restaurantId}/menu`, `/r/{restaurantId}/personnel` (modifiable par le propriétaire seul, lecture pour le manager), `/r/{restaurantId}/caisses`.
+- **Pages** : `/connexion`, `/inscription`, `/restaurants` (choix), `/r/{restaurantId}` (accueil), `/r/{restaurantId}/menu`, `/r/{restaurantId}/personnel` (modifiable par le propriétaire seul, lecture pour le manager), `/r/{restaurantId}/caisses`, `/r/{restaurantId}/rapports` (rapport du jour, choix du jour).
 - **Données** : React Query (`src/lib/queries.ts`) ; réponses validées par les schémas de `@cx/contracts`.
 
 ## Lancer en local
