@@ -7,6 +7,8 @@ import {
   type OrderLine,
   type OrderType,
   type OrderView,
+  type ReceiptHeader,
+  receiptHeaderSchema,
   type SyncMutation,
   type SyncPullResult,
 } from "@cx/contracts";
@@ -58,6 +60,10 @@ export interface CaisseState {
   /** Menu et personnel reçus du serveur ; `null` tant que la caisse n'a jamais été synchronisée. */
   readonly menu: Menu | null;
   readonly staff: readonly DeviceStaffMember[] | null;
+  /** En-tête des tickets (nom, adresse, téléphone, pied de page du restaurant). */
+  readonly restaurant: ReceiptHeader | null;
+  /** Fuseau du restaurant (heure des tickets, jour d'exploitation). */
+  readonly timezone: string;
   readonly day: DayState;
   readonly sync: SyncStatus;
   readonly rejected: readonly RejectedAction[];
@@ -80,6 +86,7 @@ export const DEFAULT_TIMEZONE = "Africa/Conakry";
 const KEYS = {
   menu: "ref.menu",
   staff: "ref.staff",
+  restaurant: "ref.restaurant",
   timezone: "ref.timezone",
   counter: "receipt.counter",
 } as const;
@@ -130,6 +137,8 @@ export async function openCaisse(options: CaisseOptions) {
   let state: CaisseState = {
     menu: null,
     staff: null,
+    restaurant: null,
+    timezone: DEFAULT_TIMEZONE,
     day: EMPTY_DAY,
     sync: { state: "offline", pending: 0, rejected: 0, lastSyncAt: null },
     rejected: [],
@@ -144,6 +153,8 @@ export async function openCaisse(options: CaisseOptions) {
     emit({
       menu: await readJson(db, KEYS.menu, menuSchema),
       staff: await readJson(db, KEYS.staff, z.array(deviceStaffMemberSchema)),
+      restaurant: await readJson(db, KEYS.restaurant, receiptHeaderSchema),
+      timezone: (await getValue(db, KEYS.timezone)) ?? DEFAULT_TIMEZONE,
     });
   }
 
@@ -172,6 +183,9 @@ export async function openCaisse(options: CaisseOptions) {
     if (result.staff !== null) {
       await setValue(db, KEYS.staff, JSON.stringify(result.staff));
     }
+    if (result.restaurant !== null) {
+      await setValue(db, KEYS.restaurant, JSON.stringify(result.restaurant));
+    }
     await setValue(db, KEYS.timezone, result.timezone);
     const local = await readJson(db, KEYS.counter, counterSchema);
     await setValue(
@@ -179,9 +193,7 @@ export async function openCaisse(options: CaisseOptions) {
       KEYS.counter,
       JSON.stringify(mergeReceiptCounter(local, result.receiptCounter)),
     );
-    if (result.menu !== null || result.staff !== null) {
-      await loadReferences();
-    }
+    await loadReferences();
   }
 
   const engine = createSyncEngine({
@@ -238,6 +250,8 @@ export async function openCaisse(options: CaisseOptions) {
 
   return {
     getState: () => state,
+    /** Base locale, pour la file d'impression. */
+    db,
     /** Moteur à confier à la boucle de synchro (`startSyncLoop`). */
     engine: { ...engine, sync },
     sync,

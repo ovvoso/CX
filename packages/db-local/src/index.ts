@@ -6,4 +6,5 @@ export * from "./executor.ts";
 export * from "./journal.ts";
 export * from "./key-values.ts";
 export * from "./migrations.ts";
+export * from "./print-jobs.ts";
 export * from "./schema.ts";

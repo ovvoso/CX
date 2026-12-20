@@ -105,7 +105,7 @@ Schémas Zod dans `packages/contracts/src/sync.ts`. Les deux routes exigent le j
 
 Réponse : pour chaque mutation, `accepted`, `already_processed` (déjà reçue, rien n'est refait) ou `rejected` avec un code (`INCONSISTENT_ORDER`, `INVALID_RECEIPT_NUMBER`, `RECEIPT_NUMBER_TAKEN`, `NOT_FOUND`…). Un refus est mémorisé : un renvoi reçoit le même refus. Une panne du serveur (erreur 5xx) n'est pas mémorisée : la caisse renverra le lot. Chaque action étant idempotente par son propre identifiant, un arrêt du serveur entre l'application et la mémorisation est sans effet.
 
-**`GET /v1/sync/pull?cursor=…`** : menu de la caisse, personnel actif (PIN hachés), fuseau du restaurant, code de la caisse et dernier numéro de ticket du jour (pour reprendre la numérotation après une réinstallation). Le curseur est l'empreinte (SHA-256) du menu et du personnel : si la caisse envoie l'empreinte actuelle, `menu` et `staff` valent `null`.
+**`GET /v1/sync/pull?cursor=…`** : menu de la caisse, personnel actif (PIN hachés), en-tête des tickets (`restaurant` : nom, adresse, téléphone, pied de page), fuseau du restaurant, code de la caisse et dernier numéro de ticket du jour (pour reprendre la numérotation après une réinstallation). Le curseur est l'empreinte (SHA-256) du menu, du personnel et de l'en-tête : si la caisse envoie l'empreinte actuelle, `menu`, `staff` et `restaurant` valent `null`.
 
 ## Côté caisse (`packages/db-local`, `packages/sync`)
 
@@ -120,7 +120,7 @@ Réponse : pour chaque mutation, `accepted`, `already_processed` (déjà reçue,
 - **Gestes** (`caisse.ts`) : ouvrir la caisse, vendre, encaisser, annuler écrivent chacun une action du journal, l'une après l'autre (deux ventes ne peuvent pas prendre le même numéro). Les règles de `@cx/domain` sont vérifiées avant l'écriture ; refaire un geste avec le même identifiant ne fait rien de plus.
 - **État du jour** (`day.ts`) : session ouverte, ventes (payées, en cours, annulées) et espèces attendues sont recalculées à partir du journal à chaque changement. Rien d'autre n'est rangé.
 - **Numéro de ticket** : compteur du jour dans `key_values`, jour calculé dans le fuseau du restaurant (reçu par `/sync/pull`, `Africa/Conakry` par défaut). À chaque `/sync/pull`, la caisse garde le plus grand des deux compteurs, le sien et celui du serveur : une caisse réinstallée ne redonne pas un numéro déjà utilisé.
-- **Menu et personnel** : rangés dans `key_values` à chaque `/sync/pull` qui en apporte ; la caisse s'en sert hors ligne. Une caisse qui n'a jamais été synchronisée l'affiche et attend le réseau.
+- **Menu, personnel et en-tête des tickets** : rangés dans `key_values` à chaque `/sync/pull` qui en apporte ; la caisse s'en sert hors ligne. Une caisse qui n'a jamais été synchronisée l'affiche et attend le réseau.
 - **Envoi** : tout de suite après chaque geste (sans l'attendre), au démarrage, toutes les 30 s, et dès que le navigateur signale le retour du réseau.
 - **Actions refusées** : listées à côté de l'indicateur (« n refusées »), avec le numéro de ticket et le motif, pour le manager.
 - Le journal n'est pas encore purgé : les actions envoyées seront effacées après la clôture de caisse (étape 7).

@@ -1,7 +1,7 @@
 import { type SyncPullResult, syncMutationSchema } from "@cx/contracts";
 import { businessDateOf } from "@cx/domain";
 import { type SyncTransport, TransportError } from "@cx/sync";
-import { DEMO_DEVICE, DEMO_MENU, DEMO_STAFF } from "./demo-data.ts";
+import { DEMO_DEVICE, DEMO_MENU, DEMO_RESTAURANT, DEMO_STAFF } from "./demo-data.ts";
 
 const TIMEZONE = "Africa/Conakry";
 
@@ -38,6 +38,7 @@ export function demoTransport(isOffline: () => boolean): SyncTransport {
         receiptCounter: { businessDate: businessDateOf(new Date(), TIMEZONE), lastNumber: 0 },
         menu: unchanged ? null : DEMO_MENU,
         staff: unchanged ? null : DEMO_STAFF,
+        restaurant: unchanged ? null : DEMO_RESTAURANT,
       };
     },
   };

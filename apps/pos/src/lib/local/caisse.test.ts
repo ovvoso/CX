@@ -6,7 +6,7 @@ import { memoryExecutor } from "@cx/db-local/testing";
 import { buildOrderLine, DomainError } from "@cx/domain";
 import { type SyncTransport, TransportError } from "@cx/sync";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { DEMO_MENU, DEMO_STAFF } from "../demo/demo-data.ts";
+import { DEMO_MENU, DEMO_RESTAURANT, DEMO_STAFF } from "../demo/demo-data.ts";
 import { CaisseError, openCaisse } from "./caisse.ts";
 
 const cashier = DEMO_STAFF[0]?.id ?? "";
@@ -71,6 +71,7 @@ class FakeServer implements SyncTransport {
       receiptCounter: this.counter,
       menu: unchanged ? null : DEMO_MENU,
       staff: unchanged ? null : DEMO_STAFF,
+      restaurant: unchanged ? null : DEMO_RESTAURANT,
     };
   }
 }
@@ -106,6 +107,8 @@ describe("caisse hors ligne", () => {
     const caisse = await start();
     await caisse.sync();
     expect(caisse.getState().menu?.products.length).toBe(DEMO_MENU.products.length);
+    expect(caisse.getState().restaurant).toEqual(DEMO_RESTAURANT);
+    expect(caisse.getState().timezone).toBe("Africa/Conakry");
 
     server.online = false;
     await caisse.openSession({ id: id(1), staffMemberId: cashier, openingFloat: 100_000 });

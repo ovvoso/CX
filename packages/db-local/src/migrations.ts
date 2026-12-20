@@ -22,6 +22,19 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
     "create index journal_status_idx on journal (status, position)",
     "create table key_values (key text primary key, value text not null)",
   ],
+  [
+    `create table print_jobs (
+      position integer primary key autoincrement,
+      id text not null unique,
+      label text not null,
+      ticket text not null,
+      created_at text not null,
+      status text not null default 'pending' check (status in ('pending', 'printed', 'failed')),
+      attempts integer not null default 0,
+      error text
+    )`,
+    "create index print_jobs_status_idx on print_jobs (status, position)",
+  ],
 ];
 
 export async function migrate(executor: SqlExecutor): Promise<number> {

@@ -1,4 +1,10 @@
-import type { DeviceStaffMember, Menu, MenuProduct, ProductOption } from "@cx/contracts";
+import type {
+  DeviceStaffMember,
+  Menu,
+  MenuProduct,
+  ProductOption,
+  ReceiptHeader,
+} from "@cx/contracts";
 import type { DeviceIdentity } from "../session.ts";
 
 /*
@@ -16,6 +22,14 @@ export const DEMO_DEVICE: DeviceIdentity = {
   restaurantId: id(2),
   code: 1,
   name: "Caisse de démonstration",
+};
+
+/** Restaurant fictif, imprimé en tête des tickets de démo. */
+export const DEMO_RESTAURANT: ReceiptHeader = {
+  name: "Restaurant de démonstration",
+  address: "Kaloum, Conakry",
+  phone: null,
+  receiptFooter: "Ticket de démonstration, sans valeur",
 };
 
 /** PIN en clair, affichés dans le bandeau de démo pour que l'on puisse se connecter. */

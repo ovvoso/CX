@@ -9,8 +9,11 @@ import { cartLines } from "../lib/cart.ts";
 import { useCart } from "../lib/cart-store.ts";
 import { quickAmounts } from "../lib/cash.ts";
 import { useCaisse } from "../lib/local/store.ts";
+import { printSale } from "../lib/printing/queue.ts";
+import { usePrinterSettings } from "../lib/printing/settings.ts";
 import { useSession } from "../lib/session.ts";
 import { Dialog } from "./dialog.tsx";
+import { SalePrintStatus } from "./print-status.tsx";
 
 const METHODS: Record<PaymentMethod, string> = {
   cash: "Espèces",
@@ -242,7 +245,10 @@ function SaleDone({
   change: number;
   onNext: () => void;
 }) {
+  const printing = usePrinterSettings((state) => state.connection.kind !== "none");
   useEffect(() => document.getElementById("next-sale")?.focus(), []);
+  // Ticket imprimé dès la fin de la vente ; un second appel ne le remet pas en file.
+  useEffect(() => void printSale(order), [order]);
   return (
     <Dialog title={`Vente ${order.number}`} onClose={onNext}>
       <div className="flex flex-col items-center gap-2 text-center">
@@ -277,9 +283,21 @@ function SaleDone({
           </li>
         ))}
       </ul>
-      <Button id="next-sale" size="pos" onClick={onNext}>
-        Nouvelle vente
-      </Button>
+      <SalePrintStatus orderId={order.id} />
+      <div className={printing ? "grid grid-cols-[auto_1fr] gap-2" : "grid"}>
+        {printing ? (
+          <Button
+            variant="secondary"
+            size="pos"
+            onClick={() => void printSale(order, { duplicate: true })}
+          >
+            Réimprimer
+          </Button>
+        ) : null}
+        <Button id="next-sale" size="pos" onClick={onNext}>
+          Nouvelle vente
+        </Button>
+      </div>
     </Dialog>
   );
 }

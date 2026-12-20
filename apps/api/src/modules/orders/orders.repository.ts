@@ -1,4 +1,4 @@
-import type { OrderLine } from "@cx/contracts";
+import type { OrderLine, ReceiptHeader } from "@cx/contracts";
 import { schema, type TenantTransaction } from "@cx/db";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { newId } from "../../lib/ids.ts";
@@ -14,6 +14,28 @@ export async function findOrderForUpdate(
 ): Promise<OrderRow | undefined> {
   const [row] = await tx.select().from(orders).where(eq(orders.id, id)).for("update");
   return row;
+}
+
+/** Fuseau et coordonnées du restaurant (en-tête des tickets). */
+export async function restaurantProfile(
+  tx: TenantTransaction,
+  restaurantId: string,
+): Promise<{ timezone: string; header: ReceiptHeader }> {
+  const [row] = await tx
+    .select({
+      timezone: restaurants.timezone,
+      name: restaurants.name,
+      address: restaurants.address,
+      phone: restaurants.phone,
+      receiptFooter: restaurants.receiptFooter,
+    })
+    .from(restaurants)
+    .where(eq(restaurants.id, restaurantId));
+  if (row === undefined) {
+    throw new Error(`Restaurant introuvable : ${restaurantId}`);
+  }
+  const { timezone, ...header } = row;
+  return { timezone, header };
 }
 
 export async function restaurantTimezone(
