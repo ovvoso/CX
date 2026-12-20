@@ -19,6 +19,12 @@ describe("s3Settings", () => {
     expect(s3Settings(loadConfig(base))).toBeNull();
   });
 
+  it("une variable vide chez l'hébergeur compte comme absente", () => {
+    const config = loadConfig({ ...base, SENTRY_DSN: "", S3_ENDPOINT: "", S3_BUCKET: "" });
+    expect(config.SENTRY_DSN).toBeUndefined();
+    expect(s3Settings(config)).toBeNull();
+  });
+
   it("lit une configuration complète, région « auto » par défaut", () => {
     expect(s3Settings(loadConfig({ ...base, ...s3 }))).toMatchObject({
       bucket: "cx-photos",

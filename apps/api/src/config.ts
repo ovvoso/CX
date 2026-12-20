@@ -25,6 +25,9 @@ const configSchema = z.object({
   S3_ACCESS_KEY_ID: z.string().min(1).optional(),
   S3_SECRET_ACCESS_KEY: z.string().min(1).optional(),
   S3_PUBLIC_URL: z.url().optional(),
+  // Suivi des erreurs (Sentry) : facultatif ; sans DSN, les erreurs restent dans les journaux.
+  SENTRY_DSN: z.url().optional(),
+  SENTRY_ENVIRONMENT: z.string().min(1).optional(),
 });
 
 export type Config = z.infer<typeof configSchema>;
@@ -63,7 +66,9 @@ export function s3Settings(config: Config): S3Settings | null {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const result = configSchema.safeParse(env);
+  // Une variable laissée vide chez l'hébergeur compte comme absente (ex. SENTRY_DSN="").
+  const filled = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ""));
+  const result = configSchema.safeParse(filled);
   if (!result.success) {
     const problems = result.error.issues.map(
       (issue) => `${issue.path.join(".")} : ${issue.message}`,

@@ -2,6 +2,7 @@ import { DomainError } from "@cx/domain";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
+import { reportError } from "./error-reporting.ts";
 import { logger } from "./logger.ts";
 
 /** Erreur applicative avec un code stable, renvoyée telle quelle au client. */
@@ -46,5 +47,6 @@ export function handleError(error: Error, c: Context): Response {
     return c.json(body("HTTP_ERROR", error.message), error.status);
   }
   logger.error({ err: error, path: c.req.path }, "Erreur inattendue");
+  reportError(error, { path: c.req.path });
   return c.json(body("INTERNAL_ERROR", "Erreur interne"), 500);
 }

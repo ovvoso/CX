@@ -1,0 +1,9 @@
+**/node_modules
+**/.next
+**/dist
+**/target
+**/.turbo
+**/.env
+**/.env.*
+.git
+apps/pos/src-tauri

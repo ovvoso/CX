@@ -18,3 +18,4 @@ Statuts : **proposé** (en discussion) → **accepté** (validé par le proprié
 | [0008](0008-better-auth-et-pin.md) | Better Auth + PIN sur la caisse | Accepté |
 | [0009](0009-photos-stockage-compatible-s3.md) | Photos des produits : stockage compatible S3, fournisseur choisi au déploiement | Accepté |
 | [0010](0010-journal-local-unique.md) | Base locale de la caisse : un journal d'actions unique | Accepté |
+| [0011](0011-hebergement-plateformes-gerees.md) | Hébergement du pilote : Render (API, PostgreSQL) et Vercel (back-office), en Europe | Accepté |
