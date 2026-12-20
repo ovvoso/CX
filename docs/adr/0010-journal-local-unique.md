@@ -1,8 +1,8 @@
 # 0010 — Base locale de la caisse : un journal d'actions unique
 
-- **Statut** : proposé
+- **Statut** : accepté
 - **Date** : 20/12/2026
-- **Validé par** : (en attente)
+- **Validé par** : propriétaire du projet, le 20/12/2026
 
 ## Contexte
 ADR 0006 et docs/07 prévoient, sur la caisse, des tables locales (commandes, paiements…) et une file `outbox`, écrites ensemble dans une transaction SQLite. Mais le module SQL de Tauri exécute chaque appel séparément : une transaction répartie sur plusieurs appels n'est pas garantie. Une coupure de courant au mauvais moment pourrait laisser une vente enregistrée sans son envoi, ou l'inverse.
