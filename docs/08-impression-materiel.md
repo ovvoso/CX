@@ -56,7 +56,7 @@ flowchart LR
 - **File d'impression** : table locale `print_jobs`. Une vente payée met en file son ticket client (et son ticket cuisine) avec un identifiant tiré de la vente : un second appel ne l'imprime pas deux fois. Au premier échec (imprimante éteinte, sans papier), le ticket reste en file avec le message d'erreur ; l'en-tête affiche « n tickets à imprimer » avec « Réessayer » et « Retirer ». La file est relancée à l'ouverture de la caisse.
 - **Réimpression** : bouton « Réimprimer » en fin de vente, et à tout moment dans « Ventes » (en-tête de la caisse), qui liste les ventes de la session, la plus récente en haut. Le ticket porte « DUPLICATA » et n'ouvre pas le tiroir.
 - **Rapport de clôture** : imprimé une fois à la clôture (identifiant tiré de la session), réimprimable en duplicata depuis l'écran de clôture puis depuis « Dernier rapport de clôture » sur l'écran d'ouverture.
-- En-tête du ticket : nom, adresse, téléphone et pied de page du restaurant, reçus par `/sync/pull` (docs/07).
+- En-tête du ticket : nom, adresse, téléphone et pied de page du restaurant, réglés par le propriétaire dans le back-office (page Réglages) et reçus par `/sync/pull` (docs/07).
 
 | Réglages de l'imprimante | Ticket client (impression du système) |
 |---|---|

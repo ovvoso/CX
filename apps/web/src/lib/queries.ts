@@ -14,9 +14,11 @@ import {
   menuSchema,
   myRestaurantSchema,
   type RegisterDeviceInput,
+  receiptHeaderSchema,
   staffMemberSchema,
   type UpdateCategoryInput,
   type UpdateProductInput,
+  type UpdateRestaurantInput,
   type UpdateStaffInput,
 } from "@cx/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -187,5 +189,32 @@ export function useDailyReport(restaurantId: string, date: string | null) {
         dailyReportSchema,
       ),
     placeholderData: (previous) => previous,
+  });
+}
+
+/* ---------- Réglages du restaurant ---------- */
+
+const settingsKey = (restaurantId: string) => ["restaurants", restaurantId, "settings"] as const;
+
+export function useRestaurantSettings(restaurantId: string) {
+  return useQuery({
+    queryKey: settingsKey(restaurantId),
+    queryFn: () => apiRequest(`/v1/restaurants/${restaurantId}/settings`, receiptHeaderSchema),
+  });
+}
+
+/** Le nom apparaît aussi dans la navigation : la liste des restaurants est rechargée. */
+export function useUpdateRestaurantSettings(restaurantId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateRestaurantInput) =>
+      apiRequest(`/v1/restaurants/${restaurantId}/settings`, receiptHeaderSchema, {
+        method: "PATCH",
+        body: input,
+      }),
+    onSuccess: (saved) => {
+      client.setQueryData(settingsKey(restaurantId), saved);
+      return client.invalidateQueries({ queryKey: keys.myRestaurants });
+    },
   });
 }

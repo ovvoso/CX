@@ -1,7 +1,7 @@
 "use client";
 
 import { Alert, Badge, cn, Logo } from "@cx/ui";
-import { BarChart3, Home, MonitorSmartphone, Users, UtensilsCrossed } from "lucide-react";
+import { BarChart3, Home, MonitorSmartphone, Settings, Users, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -15,6 +15,7 @@ const NAV = [
   { href: "/menu", label: "Menu", icon: UtensilsCrossed, ready: true },
   { href: "/personnel", label: "Personnel", icon: Users, ready: true },
   { href: "/caisses", label: "Caisses", icon: MonitorSmartphone, ready: true },
+  { href: "/reglages", label: "Réglages", icon: Settings, ready: true },
 ] as const;
 
 /** Cadre du back-office : navigation à gauche, contenu à droite. */

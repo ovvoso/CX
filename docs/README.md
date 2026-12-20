@@ -21,6 +21,8 @@ Ces documents sont **la source de vérité** du projet. Le code doit s'y conform
 15. [Glossaire](glossaire.md)
 16. [Décisions d'architecture (ADR)](adr/README.md)
 
+Guides pour le restaurant (formation et installation) : [caisse](guides/caisse.md), [back-office](guides/back-office.md), [mise en service](guides/mise-en-service.md).
+
 ## Faire évoluer la documentation
 
 La documentation est **vivante** : elle évolue avec le projet, mais **uniquement à partir de décisions discutées et validées**.
