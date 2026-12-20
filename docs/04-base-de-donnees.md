@@ -207,7 +207,7 @@ stateDiagram-v2
 
 - Une commande `paid` ou `cancelled` est figée. Une annulation après paiement crée un remboursement (paiement négatif) et un journal d'audit.
 - Les totaux d'une commande sont recalculés par `packages/domain` côté serveur ; le serveur refuse une commande dont les totaux envoyés ne correspondent pas.
-- Les numéros de ticket sont séquentiels par restaurant et par jour ; hors ligne, la caisse utilise une plage réservée à son `device_id`.
+- Les numéros de ticket sont séquentiels par caisse et par jour, préfixés par le code de la caisse ; hors ligne, la caisse les attribue elle-même et le serveur fait avancer `receipt_counters` jusqu'au dernier reçu.
 
 ## Isolation (RLS)
 

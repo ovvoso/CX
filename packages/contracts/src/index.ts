@@ -12,3 +12,4 @@ export * from "./payment.ts";
 export * from "./pos.ts";
 export * from "./restaurant.ts";
 export * from "./staff.ts";
+export * from "./sync.ts";

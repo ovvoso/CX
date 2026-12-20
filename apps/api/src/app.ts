@@ -11,6 +11,7 @@ import { orderRoutes } from "./modules/orders/orders.routes.ts";
 import { paymentRoutes } from "./modules/payments/payments.routes.ts";
 import { restaurantRoutes } from "./modules/restaurants/restaurants.routes.ts";
 import { staffRoutes } from "./modules/staff/staff.routes.ts";
+import { syncRoutes } from "./modules/sync/sync.routes.ts";
 
 /** Assemble l'API. Les dépendances sont injectées pour que les tests utilisent une vraie base jetable. */
 export function createApp(deps: AppDeps) {
@@ -41,6 +42,7 @@ export function createApp(deps: AppDeps) {
   app.route("/v1", cashSessionRoutes(deps));
   app.route("/v1", orderRoutes(deps));
   app.route("/v1", paymentRoutes(deps));
+  app.route("/v1", syncRoutes(deps));
 
   app.openAPIRegistry.registerComponent("securitySchemes", "cookieAuth", {
     type: "apiKey",

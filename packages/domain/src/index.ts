@@ -10,3 +10,4 @@ export * from "./money.ts";
 export * from "./order-line.ts";
 export * from "./payments.ts";
 export * from "./totals.ts";
+export * from "./verify-order.ts";

@@ -50,10 +50,12 @@ export async function requireOpenSession(
   return session;
 }
 
+/** `at` : heure d'ouverture sur la caisse quand la session arrive par la synchronisation. */
 export function openSession(
   db: Database,
   device: DeviceActor,
   input: OpenCashSessionInput,
+  at: Date = new Date(),
 ): Promise<CashSessionView> {
   return withRestaurant(db, device.restaurantId, async (tx) => {
     const existing = await findSession(tx, input.id);
@@ -74,7 +76,7 @@ export function openSession(
       deviceId: device.deviceId,
       openedBy: input.staffMemberId,
       openingFloat: input.openingFloat,
-      openedAt: new Date(),
+      openedAt: at,
     });
     await auditPos(
       tx,
