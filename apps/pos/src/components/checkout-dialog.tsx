@@ -5,10 +5,10 @@ import { CheckCircle2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { v7 as uuidv7 } from "uuid";
 import { errorMessage } from "../lib/api.ts";
-import { cartInputs, cartLines } from "../lib/cart.ts";
+import { cartLines } from "../lib/cart.ts";
 import { useCart } from "../lib/cart-store.ts";
 import { quickAmounts } from "../lib/cash.ts";
-import { useAddPayment, useCreateOrder } from "../lib/queries.ts";
+import { useCaisse } from "../lib/local/store.ts";
 import { useSession } from "../lib/session.ts";
 import { Dialog } from "./dialog.tsx";
 
@@ -21,14 +21,15 @@ const METHODS: Record<PaymentMethod, string> = {
 const digitsOf = (value: string) => Number(value.replace(/\D/g, "") || "0");
 
 /**
- * Encaissement : la commande est créée sur le serveur au premier paiement, puis chaque
- * paiement s'y ajoute (paiement mixte possible) jusqu'à ce qu'il ne reste rien à payer.
+ * Encaissement : la vente est enregistrée sur la caisse au premier paiement (numéro de ticket
+ * compris), puis chaque paiement s'y ajoute (paiement mixte possible) jusqu'à ce qu'il ne reste
+ * rien à payer. Tout est écrit dans le journal local : le réseau n'est jamais attendu.
  */
 export function CheckoutDialog({ onClose }: { onClose: () => void }) {
   const staff = useSession((state) => state.staff);
   const { items, type, order, draftId, setOrder, reset } = useCart();
-  const createOrder = useCreateOrder();
-  const addPayment = useAddPayment();
+  const caisse = useCaisse((store) => store.caisse);
+  const [busy, setBusy] = useState(false);
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [received, setReceived] = useState("");
   const [reference, setReference] = useState("");
@@ -40,7 +41,6 @@ export function CheckoutDialog({ onClose }: { onClose: () => void }) {
 
   const { total } = computeOrderTotals(cartLines(items));
   const due = order?.remaining ?? total;
-  const busy = createOrder.isPending || addPayment.isPending;
 
   function buildPayment(): PaymentInput | string {
     if (method === "cash") {
@@ -58,26 +58,25 @@ export function CheckoutDialog({ onClose }: { onClose: () => void }) {
   }
 
   async function pay(payment: PaymentInput) {
-    if (staff === null) {
+    if (staff === null || caisse === null) {
       return;
     }
     setError(null);
+    setBusy(true);
     try {
       const current =
         order ??
-        (await createOrder.mutateAsync({
+        (await caisse.sell({
           id: draftId,
           staffMemberId: staff.id,
           type,
-          items: cartInputs(items),
-          discount: null,
-          approvedBy: null,
-          expectedTotal: total,
+          lines: cartLines(items),
         }));
       setOrder(current);
-      const updated = await addPayment.mutateAsync({
-        orderId: current.id,
-        input: { id: paymentId.current, staffMemberId: staff.id, payment },
+      const updated = await caisse.pay(current.id, {
+        id: paymentId.current,
+        staffMemberId: staff.id,
+        payment,
       });
       paymentId.current = uuidv7();
       setOrder(updated);
@@ -90,6 +89,8 @@ export function CheckoutDialog({ onClose }: { onClose: () => void }) {
       }
     } catch (failure) {
       setError(errorMessage(failure));
+    } finally {
+      setBusy(false);
     }
   }
 

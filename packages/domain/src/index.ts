@@ -9,5 +9,6 @@ export * from "./errors.ts";
 export * from "./money.ts";
 export * from "./order-line.ts";
 export * from "./payments.ts";
+export * from "./receipt.ts";
 export * from "./totals.ts";
 export * from "./verify-order.ts";

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { SyncMutation, SyncPullResult, SyncPushResult, SyncResult } from "@cx/contracts";
 import { type Database, withRestaurant } from "@cx/db";
-import { DomainError } from "@cx/domain";
+import { businessDateOf, DomainError } from "@cx/domain";
 import { ApiError } from "../../lib/errors.ts";
 import { logger } from "../../lib/logger.ts";
 import type { PhotoStorage } from "../../lib/photo-storage.ts";
@@ -9,7 +9,7 @@ import type { DeviceActor } from "../../lib/pos-actor.ts";
 import { openSession } from "../cash-sessions/cash-sessions.service.ts";
 import { getMenu } from "../menu/menu.service.ts";
 import { lastReceiptNumber, restaurantTimezone } from "../orders/orders.repository.ts";
-import { businessDateOf, cancelOrder, importOrder } from "../orders/orders.service.ts";
+import { cancelOrder, importOrder } from "../orders/orders.service.ts";
 import { addPayment } from "../payments/payments.service.ts";
 import { getStaffForDevice } from "../staff/staff.service.ts";
 import { findProcessedMutation, recordProcessedMutation } from "./sync.repository.ts";

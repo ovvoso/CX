@@ -3,21 +3,24 @@ import { Alert, Button, Logo } from "@cx/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { useState } from "react";
+import { v7 as uuidv7 } from "uuid";
 import { CartPanel } from "../components/cart-panel.tsx";
 import { CheckoutDialog } from "../components/checkout-dialog.tsx";
 import { OpenSession } from "../components/open-session.tsx";
 import { OptionsDialog } from "../components/options-dialog.tsx";
 import { CategoryBar, ProductGrid } from "../components/product-grid.tsx";
+import { SyncIndicator } from "../components/sync-indicator.tsx";
 import { errorMessage } from "../lib/api.ts";
 import { useCart } from "../lib/cart-store.ts";
-import { useCancelOrder, useCashSession, useMenu } from "../lib/queries.ts";
+import { useCaisse } from "../lib/local/store.ts";
 import { useSession } from "../lib/session.ts";
 
 /** Écran de vente : catégories en haut, produits au centre, panier à droite (docs/10). */
 export function SaleScreen() {
   const navigate = useNavigate();
   const { staff, device, signOut } = useSession();
-  const session = useCashSession();
+  const failure = useCaisse((store) => store.failure);
+  const day = useCaisse((store) => store.state?.day);
 
   return (
     <div className="flex h-full flex-col">
@@ -27,6 +30,7 @@ export function SaleScreen() {
           <span className="text-ink-muted">{device?.name}</span>
         </div>
         <div className="flex items-center gap-3">
+          <SyncIndicator />
           <span className="font-semibold">{staff?.fullName}</span>
           <Button
             variant="secondary"
@@ -39,9 +43,9 @@ export function SaleScreen() {
           </Button>
         </div>
       </header>
-      {session.isPending ? null : session.error !== null ? (
-        <Alert className="m-6">{errorMessage(session.error)}</Alert>
-      ) : session.data === null ? (
+      {failure !== null ? (
+        <Alert className="m-6">{failure}</Alert>
+      ) : day === undefined ? null : day.session === null ? (
         <OpenSession />
       ) : (
         <SaleWorkspace />
@@ -51,17 +55,18 @@ export function SaleScreen() {
 }
 
 function SaleWorkspace() {
-  const menu = useMenu();
+  const menu = useCaisse((store) => store.state?.menu ?? null);
+  const caisse = useCaisse((store) => store.caisse);
   const staff = useSession((state) => state.staff);
   const { add, order, reset } = useCart();
-  const cancel = useCancelOrder();
+  const [error, setError] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [choosing, setChoosing] = useState<MenuProduct | null>(null);
   const [checkout, setCheckout] = useState(false);
 
-  const categories = menu.data?.categories ?? [];
+  const categories = menu?.categories ?? [];
   const active = categoryId ?? categories[0]?.id ?? null;
-  const products = (menu.data?.products ?? []).filter((product) => product.categoryId === active);
+  const products = (menu?.products ?? []).filter((product) => product.categoryId === active);
 
   function pick(product: MenuProduct) {
     if (product.options.length > 0) {
@@ -74,8 +79,14 @@ function SaleWorkspace() {
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[1fr_24rem]">
       <main className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4">
-        {menu.error !== null ? <Alert>{errorMessage(menu.error)}</Alert> : null}
-        {menu.data !== undefined && categories.length === 0 ? (
+        {error !== null ? <Alert>{error}</Alert> : null}
+        {menu === null ? (
+          <Alert tone="info">
+            Le menu n'est pas encore arrivé sur cette caisse. Il arrive dès qu'elle a accès à
+            internet.
+          </Alert>
+        ) : null}
+        {menu !== null && categories.length === 0 ? (
           <Alert tone="info">Le menu est vide. Ajoutez des produits dans le back-office.</Alert>
         ) : null}
         <CategoryBar categories={categories} active={active} onSelect={setCategoryId} />
@@ -84,8 +95,18 @@ function SaleWorkspace() {
       <CartPanel
         onCheckout={() => setCheckout(true)}
         onCancel={() => {
-          if (order !== null && staff !== null) {
-            cancel.mutate({ orderId: order.id, staffMemberId: staff.id }, { onSuccess: reset });
+          if (order !== null && staff !== null && caisse !== null) {
+            caisse
+              .cancel(order.id, {
+                id: uuidv7(),
+                staffMemberId: staff.id,
+                reason: "Vente abandonnée avant paiement",
+              })
+              .then(() => {
+                setError(null);
+                reset();
+              })
+              .catch((failure: unknown) => setError(errorMessage(failure)));
           }
         }}
       />

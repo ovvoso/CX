@@ -9,7 +9,6 @@ import {
   setupTestApp,
   type TestContext,
 } from "../../test-app.test-utils.ts";
-import { businessDateOf, formatReceiptNumber } from "./orders.service.ts";
 
 let ctx: TestContext;
 let owner: string;
@@ -122,14 +121,6 @@ const order = (overrides: Record<string, unknown> = {}) => ({
   ],
   expectedTotal: 130_000,
   ...overrides,
-});
-
-describe("outils", () => {
-  it("date comptable dans le fuseau du restaurant et numéro lisible", () => {
-    expect(businessDateOf(new Date("2026-12-19T23:30:00Z"), "Africa/Conakry")).toBe("2026-12-19");
-    expect(businessDateOf(new Date("2026-12-19T23:30:00Z"), "Asia/Tokyo")).toBe("2026-12-20");
-    expect(formatReceiptNumber(1, 42)).toBe("01-0042");
-  });
 });
 
 describe("caisse : du fond de caisse à la clôture", () => {

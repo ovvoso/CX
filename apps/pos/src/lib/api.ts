@@ -1,8 +1,8 @@
+import { DomainError } from "@cx/domain";
 import type { z } from "zod";
 import { ApiClientError, OFFLINE_MESSAGE } from "./api-error.ts";
 import { API_URL } from "./config.ts";
-import { demoRequest } from "./demo/demo-api.ts";
-import { DEMO_TOKEN } from "./demo/demo-data.ts";
+import { CaisseError } from "./local/caisse.ts";
 
 export { ApiClientError, OFFLINE_MESSAGE };
 
@@ -16,9 +16,6 @@ export async function posRequest<T extends z.ZodType>(
   schema: T,
   init: { method?: string; body?: unknown } = {},
 ): Promise<z.infer<T>> {
-  if (token === DEMO_TOKEN) {
-    return schema.parse(await demoRequest(init.method ?? "GET", path, init.body));
-  }
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
@@ -44,6 +41,11 @@ export async function posRequest<T extends z.ZodType>(
   return schema.parse(payload);
 }
 
+/** Message à montrer : erreur de l'API, règle métier ou refus de la caisse. */
 export function errorMessage(error: unknown): string {
-  return error instanceof ApiClientError ? error.message : OFFLINE_MESSAGE;
+  return error instanceof ApiClientError ||
+    error instanceof DomainError ||
+    error instanceof CaisseError
+    ? error.message
+    : "Opération impossible. Réessayez ; si cela continue, prévenez le responsable.";
 }
