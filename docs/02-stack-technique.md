@@ -147,6 +147,7 @@ Vitest (unitaires et intégration), Playwright (parcours web et caisse), Testcon
 | Tauri (crate) / @tauri-apps/api / @tauri-apps/cli | 2.13.1 / 2.13.0 / 2.13.1 (étape 4, application installée) |
 | keyring (crate Rust) | 3.6 (étape 4, jeton d'appareil dans le coffre de Windows) |
 | Rust | stable (édition 2024) |
+| Android (build de la caisse) | SDK et NDK Android, Java 17, cibles Rust `aarch64-linux-android` et `armv7-linux-androideabi` (étape 4) |
 | PostgreSQL (CI) | 18 |
 
 Les bibliothèques des applications (Next.js, Hono, Drizzle, Tauri…) sont figées à l'étape où elles sont ajoutées, et ce tableau est complété dans la même PR.
