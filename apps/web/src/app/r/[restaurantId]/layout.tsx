@@ -1,7 +1,7 @@
 "use client";
 
 import { Alert, Badge, cn, Logo } from "@cx/ui";
-import { Home, MonitorSmartphone, Users, UtensilsCrossed } from "lucide-react";
+import { BarChart3, Home, MonitorSmartphone, Users, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -11,6 +11,7 @@ import { useCurrentRestaurant } from "../../../lib/restaurant.ts";
 
 const NAV = [
   { href: "", label: "Accueil", icon: Home, ready: true },
+  { href: "/rapports", label: "Rapports", icon: BarChart3, ready: true },
   { href: "/menu", label: "Menu", icon: UtensilsCrossed, ready: true },
   { href: "/personnel", label: "Personnel", icon: Users, ready: true },
   { href: "/caisses", label: "Caisses", icon: MonitorSmartphone, ready: true },

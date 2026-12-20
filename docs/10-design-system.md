@@ -137,6 +137,10 @@ Application installée (Tauri, ici relancée après activation : le jeton est re
 |---|---|
 | ![Photo d'un produit](assets/back-office/menu-photo.png) | ![Menu avec photos](assets/back-office/menu-liste-photos.png) |
 
+Rapport du jour (étape 7) : chiffres clés en cartes, puis des tableaux plutôt que des graphiques (peu de lignes, montants à lire exactement).
+
+![Rapport du jour](assets/back-office/rapports.png)
+
 ## Mise en œuvre
 
 - Jetons définis une seule fois dans `packages/ui/src/theme.css` (bloc `@theme` de Tailwind v4) : `bg-brand`, `text-ink-muted`, `border-border`, `font-display`… Ajout de `brand-soft` (`#FFF7ED`), fond très clair de l'élément actif dans la navigation.

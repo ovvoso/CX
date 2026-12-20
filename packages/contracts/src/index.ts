@@ -10,6 +10,7 @@ export * from "./money.ts";
 export * from "./order.ts";
 export * from "./payment.ts";
 export * from "./pos.ts";
+export * from "./report.ts";
 export * from "./restaurant.ts";
 export * from "./staff.ts";
 export * from "./sync.ts";

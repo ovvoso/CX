@@ -9,6 +9,7 @@ import { deviceRoutes } from "./modules/devices/devices.routes.ts";
 import { menuRoutes } from "./modules/menu/menu.routes.ts";
 import { orderRoutes } from "./modules/orders/orders.routes.ts";
 import { paymentRoutes } from "./modules/payments/payments.routes.ts";
+import { reportRoutes } from "./modules/reports/reports.routes.ts";
 import { restaurantRoutes } from "./modules/restaurants/restaurants.routes.ts";
 import { staffRoutes } from "./modules/staff/staff.routes.ts";
 import { syncRoutes } from "./modules/sync/sync.routes.ts";
@@ -43,6 +44,7 @@ export function createApp(deps: AppDeps) {
   app.route("/v1", orderRoutes(deps));
   app.route("/v1", paymentRoutes(deps));
   app.route("/v1", syncRoutes(deps));
+  app.route("/v1", reportRoutes(deps));
 
   app.openAPIRegistry.registerComponent("securitySchemes", "cookieAuth", {
     type: "apiKey",
