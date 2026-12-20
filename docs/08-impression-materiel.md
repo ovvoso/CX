@@ -38,9 +38,19 @@ flowchart LR
 - Largeur : 48 caractères en police A (80 mm). Montants alignés à droite, séparateur de milliers par espace (`25 000 GNF`).
 - **Réimpression** possible, marquée « DUPLICATA ».
 
+## Mise en œuvre (`packages/printing`, étape 6)
+
+- **Choix du propriétaire (20/12/2026)** : imprimantes en réseau (TCP 9100) et en USB sur le PC Windows d'abord ; le Bluetooth des tablettes viendra ensuite.
+- `customerTicket` et `kitchenTicket` construisent le ticket à partir de la vente (`OrderView`) : une suite de blocs (texte, colonnes libellé / montant, séparateur, saut de ligne), plus l'ordre d'ouvrir le tiroir.
+- Le tiroir s'ouvre seulement pour un ticket client avec un paiement en espèces, jamais pour un duplicata.
+- `layoutTicket` met en lignes de 48 caractères (24 en double taille), en gardant les retraits ; `renderText` donne le ticket en texte brut (tests, aperçu).
+- `encodeEscPos` produit les octets ESC/POS : remise à zéro (`ESC @`), page de codes PC850 (`ESC t 2`, lettres accentuées du français), gras (`ESC E`), double taille (`GS !`), coupe partielle (`GS V`), impulsion tiroir (`ESC p`). Les signes absents de PC850 sont remplacés (apostrophe courbe → `'`), sinon `?`.
+- Heure imprimée dans le fuseau du restaurant ; montants avec espace simple (`55 000 GNF`).
+- Le logo imprimé (image en mode raster) arrive avec les pilotes.
+
 ## Tests
 
-Gabarits de tickets testés par instantanés (texte) ; test manuel sur au moins deux modèles d'imprimantes courants sur le marché guinéen avant la mise en service pilote.
+Gabarits de tickets testés par instantanés (texte, `packages/printing/src/__snapshots__/`) ; test manuel sur au moins deux modèles d'imprimantes courants sur le marché guinéen avant la mise en service pilote.
 
 ---
-_Dernière révision : 19/12/2026_
+_Dernière révision : 20/12/2026_

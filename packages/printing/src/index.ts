@@ -1,7 +1,9 @@
 /**
- * @cx/printing — Mise en page des tickets 80 mm, indépendante du matériel.
- *
- * Vide à l'étape 0 (socle). Le contenu arrive aux étapes suivantes de
- * docs/13-feuille-de-route.md.
+ * @cx/printing — Tickets 80 mm, indépendants du matériel (docs/08) : description neutre du
+ * ticket client et du ticket cuisine, mise en lignes de 48 caractères, traduction ESC/POS.
  */
-export {};
+export * from "./escpos.ts";
+export * from "./layout.ts";
+export * from "./receipts.ts";
+export * from "./render.ts";
+export * from "./ticket.ts";
