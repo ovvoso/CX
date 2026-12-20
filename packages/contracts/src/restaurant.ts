@@ -19,6 +19,18 @@ export const receiptHeaderSchema = z.object({
   receiptFooter: z.string().nullable(),
 });
 
+/**
+ * Réglages du restaurant modifiables par le propriétaire (page Réglages du back-office).
+ * Un champ vide est enregistré comme absent.
+ */
+export const updateRestaurantInputSchema = z.strictObject({
+  name: z.string().trim().min(1, "Le nom est obligatoire").max(80),
+  address: z.string().trim().max(120).nullable(),
+  phone: z.string().trim().max(30).nullable(),
+  receiptFooter: z.string().trim().max(120).nullable(),
+});
+
 export type ReceiptHeader = z.infer<typeof receiptHeaderSchema>;
+export type UpdateRestaurantInput = z.infer<typeof updateRestaurantInputSchema>;
 export type MemberRole = z.infer<typeof memberRoleSchema>;
 export type MyRestaurant = z.infer<typeof myRestaurantSchema>;

@@ -15,6 +15,8 @@ API REST (Hono + OpenAPI) : seule porte d'entrée vers PostgreSQL.
 | GET | `/health` | public |
 | GET, POST | `/api/auth/*` | Better Auth (inscription, connexion, déconnexion, session) |
 | GET | `/v1/me/restaurants` | compte connecté |
+| GET | `/v1/restaurants/{restaurantId}/settings` | propriétaire ou manager — nom et coordonnées (en-tête des tickets) |
+| PATCH | `/v1/restaurants/{restaurantId}/settings` | propriétaire — tracé `restaurant.updated` |
 | POST | `/v1/restaurants/{restaurantId}/devices` | propriétaire ou manager — renvoie le jeton **une seule fois** |
 | GET | `/v1/restaurants/{restaurantId}/devices` | propriétaire ou manager |
 | POST | `/v1/restaurants/{restaurantId}/devices/{deviceId}/revoke` | propriétaire ou manager |
@@ -30,6 +32,9 @@ API REST (Hono + OpenAPI) : seule porte d'entrée vers PostgreSQL.
 | GET | `/v1/device/staff` | caisse (personnel actif, PIN hachés) |
 | POST, GET | `/v1/device/cash-sessions`, `/current`, `/{id}/movements`, `/{id}/close` | caisse |
 | POST, GET | `/v1/device/orders`, `/{id}`, `/{id}/payments`, `/{id}/refunds`, `/{id}/cancel` | caisse |
+| POST | `/v1/sync/push` | caisse — lot d'actions du journal local (docs/07) |
+| GET | `/v1/sync/pull` | caisse — menu, personnel, en-tête des tickets, numérotation (docs/07) |
+| GET | `/v1/restaurants/{restaurantId}/reports/daily` | propriétaire ou manager — rapport du jour, `?date=AAAA-MM-JJ` facultatif (docs/05) |
 
 Détail des routes de caisse et de leurs refus : [docs/09](../../docs/09-paiements.md#api-de-la-caisse-étape-2c).
 

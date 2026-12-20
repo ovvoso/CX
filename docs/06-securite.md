@@ -43,7 +43,7 @@ sequenceDiagram
 - **PIN du personnel** : 4 à 6 chiffres, les codes évidents (1111, 1234, 9876…) sont refusés. Seul le propriétaire ajoute, modifie ou retire un employé et change son PIN ; le manager consulte la liste. Le PIN est haché en Argon2id avant d'entrer en base et n'est jamais renvoyé.
 - **PIN à la caisse** : `GET /v1/device/staff` (jeton d'appareil) renvoie le personnel actif avec les PIN **hachés** ; la caisse vérifie le PIN elle-même (Argon2id compilé en WebAssembly, `hash-wasm`), en ligne comme hors ligne : le PIN ne quitte jamais l'appareil. Au 5e échec de suite, la caisse se bloque 1 minute, puis 2, 4… jusqu'à 15 minutes ; un PIN correct remet le compteur à zéro. Le blocage survit à un redémarrage de l'application.
 - **Photos des produits** (ADR 0009) : le format est reconnu par les premiers octets du fichier (JPEG, PNG ou WebP ; jamais SVG, qui peut contenir du script), 2 Mo au plus, quel que soit le type annoncé. La clé est créée par le serveur (`restaurants/<id>/products/<id>/<uuid>.webp`) : le client ne choisit jamais le chemin. Les clés d'accès S3 sont des secrets (variables `S3_*`).
-- **Audit** : `restaurant.created`, `device.registered`, `device.revoked`, `category.*`, `product.*` (dont `product.price_changed` avec l'ancien et le nouveau prix, et `product.photo_changed` avec l'ancienne et la nouvelle clé), `staff.created`, `staff.updated`, `staff.role_changed`, `staff.pin_reset`, `staff.deleted`. Le PIN et son hachage n'y figurent jamais.
+- **Audit** : `restaurant.created`, `restaurant.updated` (avant et après), `device.registered`, `device.revoked`, `category.*`, `product.*` (dont `product.price_changed` avec l'ancien et le nouveau prix, et `product.photo_changed` avec l'ancienne et la nouvelle clé), `staff.created`, `staff.updated`, `staff.role_changed`, `staff.pin_reset`, `staff.deleted`. Le PIN et son hachage n'y figurent jamais.
 - **Actions de la caisse** : chaque envoi porte l'employé qui agit ; l'API vérifie qu'il existe et qu'il est actif. Remise, remboursement et écart de caisse exigent en plus un manager ou le propriétaire (`approvedBy`), sinon `403 MANAGER_APPROVAL_REQUIRED`. Tracé : `cash_session.opened`, `cash_session.closed`, `cash_session.variance`, `cash_movement.in|out`, `order.created`, `order.discount_applied`, `order.cancelled`, `payment.recorded`, `order.refunded` (acteur : l'employé, avec l'appareil). `audit_logs.actor_id` est un texte, car les identifiants de comptes Better Auth ne sont pas des UUID.
 
 ### Défense en profondeur
@@ -70,6 +70,7 @@ flowchart LR
 | Appliquer une remise | ❌ (code manager) | ✅ | ✅ | — |
 | Ouvrir / clôturer la caisse | ✅ | ✅ | ✅ | — |
 | Modifier le menu et les prix | ❌ | ✅ | ✅ | — |
+| Modifier le nom et les coordonnées du restaurant | ❌ | ❌ (lecture) | ✅ | — |
 | Gérer le personnel | ❌ | ❌ | ✅ | — |
 | Voir les rapports | ❌ | ✅ | ✅ | — |
 | Gérer les restaurants et abonnements | — | — | — | ✅ |

@@ -1,8 +1,9 @@
-import type { MyRestaurant } from "@cx/contracts";
+import type { MyRestaurant, ReceiptHeader, UpdateRestaurantInput } from "@cx/contracts";
 import { type Database, schema, withRestaurant } from "@cx/db";
 import { eq } from "drizzle-orm";
+import type { Actor } from "../../lib/actor.ts";
 import { writeAudit } from "../../lib/audit.ts";
-import { ApiError } from "../../lib/errors.ts";
+import { ApiError, notFound } from "../../lib/errors.ts";
 import { newId } from "../../lib/ids.ts";
 
 /**
@@ -67,4 +68,68 @@ export async function listMyRestaurants(db: Database, userId: string): Promise<M
     }
   }
   return result.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+}
+
+const headerColumns = {
+  name: schema.restaurants.name,
+  address: schema.restaurants.address,
+  phone: schema.restaurants.phone,
+  receiptFooter: schema.restaurants.receiptFooter,
+};
+
+/** Nom et coordonnées du restaurant, imprimés en tête des tickets (docs/08). */
+export async function getRestaurantSettings(
+  db: Database,
+  restaurantId: string,
+): Promise<ReceiptHeader> {
+  const [row] = await withRestaurant(db, restaurantId, (tx) =>
+    tx
+      .select(headerColumns)
+      .from(schema.restaurants)
+      .where(eq(schema.restaurants.id, restaurantId)),
+  );
+  if (row === undefined) {
+    throw notFound("Restaurant");
+  }
+  return row;
+}
+
+const orNull = (value: string | null) => (value === null || value === "" ? null : value);
+
+/** Modifie le nom et les coordonnées ; la caisse les reçoit à sa prochaine synchro. Tracé. */
+export function updateRestaurantSettings(
+  db: Database,
+  actor: Actor,
+  input: UpdateRestaurantInput,
+): Promise<ReceiptHeader> {
+  return withRestaurant(db, actor.restaurantId, async (tx) => {
+    const [before] = await tx
+      .select(headerColumns)
+      .from(schema.restaurants)
+      .where(eq(schema.restaurants.id, actor.restaurantId));
+    if (before === undefined) {
+      throw notFound("Restaurant");
+    }
+    const after: ReceiptHeader = {
+      name: input.name,
+      address: orNull(input.address),
+      phone: orNull(input.phone),
+      receiptFooter: orNull(input.receiptFooter),
+    };
+    await tx
+      .update(schema.restaurants)
+      .set({ ...after, updatedAt: new Date() })
+      .where(eq(schema.restaurants.id, actor.restaurantId));
+    await writeAudit(tx, {
+      restaurantId: actor.restaurantId,
+      actorType: "user",
+      actorId: actor.userId,
+      action: "restaurant.updated",
+      entity: "restaurants",
+      entityId: actor.restaurantId,
+      before,
+      after,
+    });
+    return after;
+  });
 }

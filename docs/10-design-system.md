@@ -141,6 +141,8 @@ Rapport du jour (étape 7) : chiffres clés en cartes, puis des tableaux plutôt
 
 ![Rapport du jour](assets/back-office/rapports.png)
 
+![Réglages du restaurant](assets/back-office/reglages.png)
+
 ## Mise en œuvre
 
 - Jetons définis une seule fois dans `packages/ui/src/theme.css` (bloc `@theme` de Tailwind v4) : `bg-brand`, `text-ink-muted`, `border-border`, `font-display`… Ajout de `brand-soft` (`#FFF7ED`), fond très clair de l'élément actif dans la navigation.
