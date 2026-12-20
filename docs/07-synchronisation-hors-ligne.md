@@ -92,6 +92,23 @@ stateDiagram-v2
 }
 ```
 
+## Contrat de l'API (étape 5)
+
+Schémas Zod dans `packages/contracts/src/sync.ts`. Les deux routes exigent le jeton d'appareil.
+
+**`POST /v1/sync/push`** : lot de 1 à 100 mutations, dans l'ordre où la caisse les a faites. Types au MVP :
+
+| Type | Contenu | Règle côté serveur |
+|---|---|---|
+| `cash_session.opened` | id de session, employé, fond de caisse | Mêmes règles qu'en ligne ; l'heure d'ouverture est celle de la caisse |
+| `order.created` | commande complète : lignes figées (prix affichés), remise, totaux, **numéro de ticket et date comptable attribués par la caisse** | Calculs vérifiés par `@cx/domain` (`verifyOrderTotals`) ; numéro préfixé par le code de cette caisse et libre ce jour-là ; écart avec le menu actuel tracé (`order.price_drift`), jamais refusé |
+| `payment.recorded` | paiement + id de commande | Mêmes règles qu'en ligne (rendu, reste à payer) |
+| `order.cancelled` | id de commande, employé, motif | Mêmes règles qu'en ligne |
+
+Réponse : pour chaque mutation, `accepted`, `already_processed` (déjà reçue, rien n'est refait) ou `rejected` avec un code (`INCONSISTENT_ORDER`, `INVALID_RECEIPT_NUMBER`, `RECEIPT_NUMBER_TAKEN`, `NOT_FOUND`…). Un refus est mémorisé : un renvoi reçoit le même refus. Une panne du serveur (erreur 5xx) n'est pas mémorisée : la caisse renverra le lot. Chaque action étant idempotente par son propre identifiant, un arrêt du serveur entre l'application et la mémorisation est sans effet.
+
+**`GET /v1/sync/pull?cursor=…`** : menu de la caisse, personnel actif (PIN hachés), fuseau du restaurant, code de la caisse et dernier numéro de ticket du jour (pour reprendre la numérotation après une réinstallation). Le curseur est l'empreinte (SHA-256) du menu et du personnel : si la caisse envoie l'empreinte actuelle, `menu` et `staff` valent `null`.
+
 ## Qui fait foi
 
 | Donnée | Source de vérité | Conflit possible ? |
@@ -106,7 +123,7 @@ Grâce à ce partage, le MVP **n'a pas de conflit d'écriture concurrente**. Pas
 - **Prix modifié pendant une coupure** : la commande garde le prix affiché à la caisse au moment de la vente (copié dans la ligne). Le serveur accepte et journalise l'écart.
 - **Produit supprimé pendant une coupure** : la vente reste valable (nom et prix copiés).
 - **Mutation refusée** (données invalides) : elle est mise de côté, signalée au manager dans la caisse et dans le back-office ; elle ne bloque pas les suivantes sauf dépendance directe.
-- **Numérotation des tickets** : plage réservée par appareil (voir base de données).
+- **Numérotation des tickets** : la caisse numérote elle-même ses tickets (`01-0042` : son code puis le rang du jour) ; le préfixe propre à chaque caisse évite toute collision, et le serveur fait avancer son compteur jusqu'au dernier numéro reçu.
 - **Horloge** : l'heure de l'appareil est enregistrée et comparée à celle du serveur ; un décalage important est signalé.
 
 ## Ce que voit l'utilisateur
@@ -123,4 +140,4 @@ Quand un restaurant aura plusieurs postes, une commande pourra être modifiée �
 Coupure en pleine vente, double envoi d'une même mutation, reprise après redémarrage, lot partiellement refusé, 1 000 mutations en attente.
 
 ---
-_Dernière révision : 19/12/2026_
+_Dernière révision : 20/12/2026_

@@ -1,6 +1,6 @@
-import type { CancelOrderInput, CreateOrderInput, OrderView } from "@cx/contracts";
+import type { CancelOrderInput, CreateOrderInput, OrderView, SyncedOrder } from "@cx/contracts";
 import { type Database, type TenantTransaction, withRestaurant } from "@cx/db";
-import { buildOrderLine, computeOrderTotals, remainingToPay } from "@cx/domain";
+import { buildOrderLine, computeOrderTotals, remainingToPay, verifyOrderTotals } from "@cx/domain";
 import { ApiError, notFound } from "../../lib/errors.ts";
 import { auditPos, type DeviceActor } from "../../lib/pos-actor.ts";
 import { requireOpenSession } from "../cash-sessions/cash-sessions.service.ts";
@@ -12,12 +12,14 @@ import {
 } from "../payments/payments.repository.ts";
 import { assertActiveStaff, assertApprover } from "../staff/staff.service.ts";
 import {
+  findOrderByNumber,
   findOrderForUpdate,
   insertOrder,
   loadLines,
   markCancelled,
   nextReceiptNumber,
   type OrderRow,
+  raiseReceiptCounter,
   restaurantTimezone,
 } from "./orders.repository.ts";
 
@@ -157,6 +159,129 @@ export function createOrder(
       );
     }
     return orderView(tx, await requireDeviceOrder(tx, device, input.id));
+  });
+}
+
+/**
+ * Enregistre une commande vendue par la caisse et reçue par la synchronisation (docs/07). La
+ * caisse fait foi pour ses ventes : elle garde le prix affiché, son numéro de ticket et son
+ * heure. Le serveur refuse seulement une commande dont les calculs sont faux ou dont le numéro
+ * n'appartient pas à cette caisse, et trace tout écart avec le menu actuel.
+ */
+export function importOrder(
+  db: Database,
+  device: DeviceActor,
+  order: SyncedOrder,
+  occurredAt: Date,
+): Promise<OrderView> {
+  return withRestaurant(db, device.restaurantId, async (tx) => {
+    const existing = await findOrderForUpdate(tx, order.id);
+    if (existing !== undefined) {
+      if (existing.deviceId !== device.deviceId) {
+        throw new ApiError(409, "ID_CONFLICT", "Identifiant déjà utilisé");
+      }
+      return orderView(tx, existing);
+    }
+    const [prefix = "", rankText = ""] = order.number.split("-");
+    if (Number(prefix) !== device.deviceCode) {
+      throw new ApiError(
+        422,
+        "INVALID_RECEIPT_NUMBER",
+        "Ce numéro de ticket appartient à une autre caisse",
+      );
+    }
+    if ((await findOrderByNumber(tx, order.businessDate, order.number)) !== undefined) {
+      throw new ApiError(409, "RECEIPT_NUMBER_TAKEN", "Ce numéro de ticket est déjà utilisé");
+    }
+    verifyOrderTotals(order.lines, order.discount, order.totals);
+    if (order.discount !== null && order.approvedBy === null) {
+      throw new ApiError(422, "APPROVAL_REQUIRED", "Une remise doit être validée par un manager");
+    }
+    const session = await requireOpenSession(tx, device.deviceId);
+
+    await insertOrder(
+      tx,
+      {
+        id: order.id,
+        restaurantId: device.restaurantId,
+        cashSessionId: session.id,
+        deviceId: device.deviceId,
+        staffMemberId: order.staffMemberId,
+        businessDate: order.businessDate,
+        number: order.number,
+        type: order.type,
+        ...order.totals,
+        ...(order.totals.total === 0 ? { status: "paid" as const, paidAt: occurredAt } : {}),
+        createdAt: occurredAt,
+      },
+      order.lines,
+    );
+    await raiseReceiptCounter(
+      tx,
+      device.restaurantId,
+      device.deviceId,
+      order.businessDate,
+      Number(rankText),
+    );
+    await auditPos(tx, device, order.staffMemberId, "order.created", "orders", order.id, {
+      after: { ...order.totals, number: order.number, occurredAt: occurredAt.toISOString() },
+    });
+    if (order.discount !== null) {
+      await auditPos(
+        tx,
+        device,
+        order.staffMemberId,
+        "order.discount_applied",
+        "orders",
+        order.id,
+        {
+          after: {
+            discount: order.discount,
+            amount: order.totals.discount,
+            approvedBy: order.approvedBy,
+          },
+        },
+      );
+    }
+    const drift = await priceDrift(tx, order);
+    if (drift.length > 0) {
+      await auditPos(tx, device, order.staffMemberId, "order.price_drift", "orders", order.id, {
+        after: { lines: drift },
+      });
+    }
+    return orderView(tx, await requireDeviceOrder(tx, device, order.id));
+  });
+}
+
+/**
+ * Lignes dont le prix diffère du menu actuel (menu changé pendant une coupure, produit retiré) :
+ * la vente reste valable, l'écart est seulement tracé (docs/07, « Cas particuliers »).
+ */
+async function priceDrift(
+  tx: TenantTransaction,
+  order: SyncedOrder,
+): Promise<{ productId: string; soldAt: number; menuPrice: number | null }[]> {
+  const products = await loadProducts(tx, {
+    productIds: [...new Set(order.lines.map((l) => l.productId))],
+  });
+  const byId = new Map(products.map((p) => [p.id, p]));
+  return order.lines.flatMap((line) => {
+    const product = byId.get(line.productId);
+    let menuPrice: number | null = null;
+    if (product !== undefined) {
+      try {
+        menuPrice = buildOrderLine(
+          { ...product, isAvailable: true },
+          line.quantity,
+          line.choices.map((c) => c.choiceId),
+        ).unitPrice;
+      } catch {
+        menuPrice = null;
+      }
+    }
+    return menuPrice === line.unitPrice
+      ? []
+      : [{ productId: line.productId, soldAt: line.unitPrice, menuPrice }];
   });
 }
 

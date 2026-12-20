@@ -10,7 +10,8 @@ export type DomainErrorCode =
   | "ORDER_ALREADY_SETTLED"
   | "PAYMENT_EXCEEDS_REMAINING"
   | "REFUND_EXCEEDS_PAID"
-  | "VARIANCE_REASON_REQUIRED";
+  | "VARIANCE_REASON_REQUIRED"
+  | "INCONSISTENT_ORDER";
 
 /** Erreur métier : une règle n'est pas respectée. Le message est en français, pour l'utilisateur. */
 export class DomainError extends Error {

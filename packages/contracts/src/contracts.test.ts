@@ -8,7 +8,11 @@ import {
   paymentInputSchema,
   pinSchema,
   productOptionSchema,
+  receiptNumberSchema,
   registerDeviceInputSchema,
+  SYNC_BATCH_MAX,
+  syncMutationSchema,
+  syncPushInputSchema,
   updateCategoryInputSchema,
 } from "./index.ts";
 
@@ -160,5 +164,46 @@ describe("updateCategoryInputSchema", () => {
     expect(updateCategoryInputSchema.safeParse({ color: "#C2410C", isActive: false }).success).toBe(
       true,
     );
+  });
+});
+
+describe("syncMutationSchema", () => {
+  const ids = {
+    mutation: "0190a000-0000-7000-8000-000000000001",
+    order: "0190a000-0000-7000-8000-000000000002",
+    staff: "0190a000-0000-7000-8000-000000000003",
+    payment: "0190a000-0000-7000-8000-000000000004",
+  };
+  const payment = {
+    id: ids.mutation,
+    type: "payment.recorded",
+    occurredAt: "2026-12-20T10:00:00Z",
+    payload: {
+      id: ids.payment,
+      orderId: ids.order,
+      staffMemberId: ids.staff,
+      payment: { method: "cash", amountReceived: 50_000 },
+    },
+  };
+
+  it("accepte une mutation connue et refuse un type inconnu ou un champ en trop", () => {
+    expect(syncMutationSchema.safeParse(payment).success).toBe(true);
+    expect(syncMutationSchema.safeParse({ ...payment, type: "order.deleted" }).success).toBe(false);
+    expect(
+      syncMutationSchema.safeParse({ ...payment, payload: { ...payment.payload, pirate: 1 } })
+        .success,
+    ).toBe(false);
+  });
+
+  it("n'accepte que des numéros de ticket « caisse-rang »", () => {
+    expect(receiptNumberSchema.safeParse("01-0042").success).toBe(true);
+    expect(receiptNumberSchema.safeParse("1-42").success).toBe(false);
+    expect(receiptNumberSchema.safeParse("01-0042-1").success).toBe(false);
+  });
+
+  it("limite un lot à 100 mutations", () => {
+    expect(syncPushInputSchema.safeParse({ mutations: [] }).success).toBe(false);
+    const many = Array.from({ length: SYNC_BATCH_MAX + 1 }, () => payment);
+    expect(syncPushInputSchema.safeParse({ mutations: many }).success).toBe(false);
   });
 });

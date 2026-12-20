@@ -1,6 +1,6 @@
 import type { OrderLine } from "@cx/contracts";
 import { schema, type TenantTransaction } from "@cx/db";
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { newId } from "../../lib/ids.ts";
 
 export type OrderRow = typeof schema.orders.$inferSelect;
@@ -142,4 +142,59 @@ export async function markCancelled(
       version: sql`${orders.version} + 1`,
     })
     .where(eq(orders.id, id));
+}
+
+/** Commande portant déjà ce numéro ce jour-là (numéros uniques par restaurant et par jour). */
+export async function findOrderByNumber(
+  tx: TenantTransaction,
+  businessDate: string,
+  number: string,
+): Promise<OrderRow | undefined> {
+  const [row] = await tx
+    .select()
+    .from(orders)
+    .where(and(eq(orders.businessDate, businessDate), eq(orders.number, number)));
+  return row;
+}
+
+/**
+ * Numéro attribué par la caisse (hors ligne) : le compteur du serveur avance au moins jusqu'à
+ * lui, pour que la numérotation reprenne au bon endroit après une réinstallation.
+ */
+export async function raiseReceiptCounter(
+  tx: TenantTransaction,
+  restaurantId: string,
+  deviceId: string,
+  businessDate: string,
+  rank: number,
+): Promise<void> {
+  await tx
+    .insert(receiptCounters)
+    .values({ id: newId(), restaurantId, deviceId, businessDate, lastNumber: rank })
+    .onConflictDoUpdate({
+      target: [
+        receiptCounters.restaurantId,
+        receiptCounters.deviceId,
+        receiptCounters.businessDate,
+      ],
+      set: {
+        lastNumber: sql`greatest(${receiptCounters.lastNumber}, ${rank})`,
+        updatedAt: new Date(),
+      },
+    });
+}
+
+/** Dernier numéro de ticket de la caisse ce jour-là (0 s'il n'y en a pas encore). */
+export async function lastReceiptNumber(
+  tx: TenantTransaction,
+  deviceId: string,
+  businessDate: string,
+): Promise<number> {
+  const [row] = await tx
+    .select({ lastNumber: receiptCounters.lastNumber })
+    .from(receiptCounters)
+    .where(
+      and(eq(receiptCounters.deviceId, deviceId), eq(receiptCounters.businessDate, businessDate)),
+    );
+  return row?.lastNumber ?? 0;
 }
