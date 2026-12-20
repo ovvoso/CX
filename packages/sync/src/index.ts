@@ -1,7 +1,7 @@
 /**
- * @cx/sync — Client de synchronisation de la caisse : file de mutations, envoi, réception, reprise.
- *
- * Vide à l'étape 0 (socle). Le contenu arrive aux étapes suivantes de
- * docs/13-feuille-de-route.md.
+ * @cx/sync — Synchronisation de la caisse : journal local, envoi ordonné et idempotent vers
+ * `/sync/push`, réception des référentiels par `/sync/pull`, reprises (docs/07, ADR 0006).
  */
-export {};
+export * from "./engine.ts";
+export * from "./scheduler.ts";
+export * from "./transport.ts";
