@@ -3,14 +3,16 @@ import { Alert, Button, Card, Field, Input } from "@cx/ui";
 import { useState } from "react";
 import { v7 as uuidv7 } from "uuid";
 import { errorMessage } from "../lib/api.ts";
-import { useOpenCashSession } from "../lib/queries.ts";
+import { useCaisse } from "../lib/local/store.ts";
 import { useSession } from "../lib/session.ts";
 
 /** Début de journée : on compte le fond de caisse avant la première vente. */
 export function OpenSession() {
   const staff = useSession((state) => state.staff);
-  const open = useOpenCashSession();
+  const caisse = useCaisse((store) => store.caisse);
   const [value, setValue] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const amount = Number(value.replace(/\D/g, ""));
 
   return (
@@ -25,10 +27,14 @@ export function OpenSession() {
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (staff === null) {
+          if (staff === null || caisse === null) {
             return;
           }
-          open.mutate({ id: uuidv7(), staffMemberId: staff.id, openingFloat: amount });
+          setPending(true);
+          caisse
+            .openSession({ id: uuidv7(), staffMemberId: staff.id, openingFloat: amount })
+            .catch((failure: unknown) => setError(errorMessage(failure)))
+            .finally(() => setPending(false));
         }}
       >
         <Field id="opening-float" label="Fond de caisse (GNF)">
@@ -41,11 +47,11 @@ export function OpenSession() {
             onChange={(event) => setValue(event.target.value)}
           />
         </Field>
-        <Button type="submit" size="pos" disabled={open.isPending}>
+        <Button type="submit" size="pos" disabled={pending}>
           Ouvrir avec {formatGnf(amount)}
         </Button>
       </form>
-      {open.error !== null ? <Alert>{errorMessage(open.error)}</Alert> : null}
+      {error !== null ? <Alert>{error}</Alert> : null}
     </Card>
   );
 }

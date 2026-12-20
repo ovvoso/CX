@@ -1,6 +1,13 @@
 import type { CancelOrderInput, CreateOrderInput, OrderView, SyncedOrder } from "@cx/contracts";
 import { type Database, type TenantTransaction, withRestaurant } from "@cx/db";
-import { buildOrderLine, computeOrderTotals, remainingToPay, verifyOrderTotals } from "@cx/domain";
+import {
+  buildOrderLine,
+  businessDateOf,
+  computeOrderTotals,
+  formatReceiptNumber,
+  remainingToPay,
+  verifyOrderTotals,
+} from "@cx/domain";
 import { ApiError, notFound } from "../../lib/errors.ts";
 import { auditPos, type DeviceActor } from "../../lib/pos-actor.ts";
 import { requireOpenSession } from "../cash-sessions/cash-sessions.service.ts";
@@ -22,21 +29,6 @@ import {
   raiseReceiptCounter,
   restaurantTimezone,
 } from "./orders.repository.ts";
-
-/** Date du jour dans le fuseau du restaurant (AAAA-MM-JJ), pour la journée comptable. */
-export function businessDateOf(at: Date, timezone: string): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(at);
-}
-
-/** Numéro lisible : code de la caisse puis rang du jour, ex. « 01-0042 ». */
-export function formatReceiptNumber(deviceCode: number, rank: number): string {
-  return `${String(deviceCode).padStart(2, "0")}-${String(rank).padStart(4, "0")}`;
-}
 
 export async function orderView(tx: TenantTransaction, row: OrderRow): Promise<OrderView> {
   const payments = await listOrderPayments(tx, row.id);

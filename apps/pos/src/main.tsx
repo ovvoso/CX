@@ -1,33 +1,39 @@
-import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./app.css";
-import { ApiClientError } from "./lib/api.ts";
 import { DEMO_DEVICE, DEMO_TOKEN } from "./lib/demo/demo-data.ts";
+import { startCaisse, stopCaisse } from "./lib/local/store.ts";
 import { useSession } from "./lib/session.ts";
 import { deviceVault } from "./lib/vault.ts";
 import { router } from "./router.tsx";
 
-/** Caisse révoquée ou jeton refusé : retour à l'activation. */
-async function onError(error: unknown) {
-  if (error instanceof ApiClientError && error.status === 401) {
-    await deviceVault.clear();
-    useSession.getState().deactivate();
-    await router.navigate({ to: "/activation" });
-  }
+/** Caisse révoquée ou jeton refusé : retour à l'activation. La base locale reste sur le disque. */
+async function onUnauthorized() {
+  await deviceVault.clear();
+  useSession.getState().deactivate();
+  await router.navigate({ to: "/activation" });
 }
 
-const queryClient = new QueryClient({
-  queryCache: new QueryCache({ onError: (error) => void onError(error) }),
-  defaultOptions: {
-    queries: {
-      staleTime: 60_000,
-      retry: (count, error) =>
-        !(error instanceof ApiClientError && error.status < 500) && count < 2,
-    },
-  },
-});
+/** La base locale suit l'activation : ouverte pour la caisse activée, fermée sinon. */
+function followActivation() {
+  let current: string | null = null;
+  const apply = () => {
+    const { token, device } = useSession.getState();
+    const key = token !== null && device !== null ? `${device.id}:${token}` : null;
+    if (key === current) {
+      return;
+    }
+    current = key;
+    if (token !== null && device !== null) {
+      void startCaisse(device, token, () => void onUnauthorized());
+    } else {
+      stopCaisse();
+    }
+  };
+  useSession.subscribe(apply);
+  apply();
+}
 
 async function start() {
   const { device } = useSession.getState();
@@ -36,15 +42,14 @@ async function start() {
   if (token !== null && device !== null) {
     useSession.getState().activate(token, device);
   }
+  followActivation();
   const root = document.getElementById("root");
   if (root === null) {
     throw new Error("Élément #root introuvable");
   }
   createRoot(root).render(
     <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
+      <RouterProvider router={router} />
     </StrictMode>,
   );
 }

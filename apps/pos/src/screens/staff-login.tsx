@@ -4,10 +4,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { PinPad } from "../components/pin-pad.tsx";
-import { errorMessage } from "../lib/api.ts";
+import { SyncIndicator } from "../components/sync-indicator.tsx";
+import { useCaisse } from "../lib/local/store.ts";
 import { attemptsLeft, recordFailure, recordSuccess, remainingLock } from "../lib/lockout.ts";
 import { PinCheckError, verifyPin } from "../lib/pin.ts";
-import { useDeviceStaff } from "../lib/queries.ts";
 import { useSession } from "../lib/session.ts";
 
 const ROLES: Record<StaffRole, string> = {
@@ -19,26 +19,36 @@ const ROLES: Record<StaffRole, string> = {
 /** Choix de l'employé puis saisie de son PIN : changer d'utilisateur prend une seconde (docs/06). */
 export function StaffLoginScreen() {
   const device = useSession((state) => state.device);
-  const staff = useDeviceStaff();
+  const staff = useCaisse((store) => store.state?.staff);
+  const failure = useCaisse((store) => store.failure);
   const [selected, setSelected] = useState<DeviceStaffMember | null>(null);
 
   return (
     <main className="mx-auto flex min-h-full max-w-4xl flex-col gap-8 p-6">
       <header className="flex items-center justify-between">
         <Logo />
-        <span className="text-ink-muted">{device?.name}</span>
+        <div className="flex items-center gap-3">
+          <SyncIndicator />
+          <span className="text-ink-muted">{device?.name}</span>
+        </div>
       </header>
       {selected === null ? (
         <section className="flex flex-col gap-6">
           <h1 className="text-3xl">Qui êtes-vous ?</h1>
-          {staff.error !== null ? <Alert>{errorMessage(staff.error)}</Alert> : null}
-          {staff.data?.length === 0 ? (
+          {failure !== null ? <Alert>{failure}</Alert> : null}
+          {staff === null ? (
+            <Alert tone="info">
+              La liste des employés n'est pas encore arrivée sur cette caisse. Elle arrive dès que
+              la caisse a accès à internet.
+            </Alert>
+          ) : null}
+          {staff?.length === 0 ? (
             <Alert tone="info">
               Aucun employé actif. Le propriétaire les ajoute dans le back-office, page Personnel.
             </Alert>
           ) : null}
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {staff.data?.map((member) => (
+            {staff?.map((member) => (
               <li key={member.id}>
                 <button
                   type="button"

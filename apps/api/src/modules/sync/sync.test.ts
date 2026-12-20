@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { OrderLine, SyncPullResult, SyncPushResult } from "@cx/contracts";
 import { schema, withRestaurant } from "@cx/db";
-import { computeOrderTotals } from "@cx/domain";
+import { businessDateOf, computeOrderTotals } from "@cx/domain";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -12,7 +12,6 @@ import {
   setupTestApp,
   type TestContext,
 } from "../../test-app.test-utils.ts";
-import { businessDateOf } from "../orders/orders.service.ts";
 
 let ctx: TestContext;
 let owner: string;
