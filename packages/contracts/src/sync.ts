@@ -5,6 +5,7 @@ import { discountSchema, orderLineSchema, orderTotalsSchema, orderTypeSchema } f
 import {
   addPaymentInputSchema,
   cancelOrderInputSchema,
+  closeCashSessionInputSchema,
   openCashSessionInputSchema,
 } from "./pos.ts";
 import { receiptHeaderSchema } from "./restaurant.ts";
@@ -59,6 +60,11 @@ export const syncMutationSchema = z.discriminatedUnion("type", [
     ...base,
     type: z.literal("order.cancelled"),
     payload: z.strictObject({ ...cancelOrderInputSchema.shape, orderId: idSchema }),
+  }),
+  z.strictObject({
+    ...base,
+    type: z.literal("cash_session.closed"),
+    payload: z.strictObject({ ...closeCashSessionInputSchema.shape, sessionId: idSchema }),
   }),
 ]);
 

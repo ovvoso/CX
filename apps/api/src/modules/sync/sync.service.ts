@@ -6,7 +6,7 @@ import { ApiError } from "../../lib/errors.ts";
 import { logger } from "../../lib/logger.ts";
 import type { PhotoStorage } from "../../lib/photo-storage.ts";
 import type { DeviceActor } from "../../lib/pos-actor.ts";
-import { openSession } from "../cash-sessions/cash-sessions.service.ts";
+import { closeSession, openSession } from "../cash-sessions/cash-sessions.service.ts";
 import { getMenu } from "../menu/menu.service.ts";
 import { lastReceiptNumber, restaurantProfile } from "../orders/orders.repository.ts";
 import { cancelOrder, importOrder } from "../orders/orders.service.ts";
@@ -32,6 +32,11 @@ async function apply(db: Database, device: DeviceActor, mutation: SyncMutation):
     case "order.cancelled": {
       const { orderId, ...input } = mutation.payload;
       await cancelOrder(db, device, orderId, input);
+      return;
+    }
+    case "cash_session.closed": {
+      const { sessionId, ...input } = mutation.payload;
+      await closeSession(db, device, sessionId, input, at);
       return;
     }
   }

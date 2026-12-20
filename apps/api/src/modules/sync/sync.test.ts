@@ -20,6 +20,7 @@ let token: string;
 let cashier: string;
 let burger: { id: string; name: string; price: number };
 let deviceCode: number;
+let sessionId: string;
 const today = businessDateOf(new Date(), "Africa/Conakry");
 
 const id = () => randomUUID();
@@ -132,6 +133,7 @@ afterAll(async () => {
 describe("POST /sync/push", () => {
   it("rejoue une journée hors ligne : ouverture, ventes, paiements, annulation", async () => {
     const sessionOpenedAt = at(0);
+    sessionId = id();
     const first = orderMutation(1, [line(2)]);
     const second = orderMutation(2, [line(1)]);
     const result = await push([
@@ -139,7 +141,7 @@ describe("POST /sync/push", () => {
         id: id(),
         type: "cash_session.opened",
         occurredAt: sessionOpenedAt,
-        payload: { id: id(), staffMemberId: cashier, openingFloat: 100_000 },
+        payload: { id: sessionId, staffMemberId: cashier, openingFloat: 100_000 },
       },
       first.mutation,
       cashPayment(first.orderId, 100_000),
@@ -239,6 +241,44 @@ describe("POST /sync/push", () => {
       body: JSON.stringify({ mutations: [{ id: id(), type: "inconnu", occurredAt: at(0) }] }),
     });
     expect(response.status).toBe(400);
+  });
+});
+
+describe("clôture par la synchro", () => {
+  it("clôture la session à l'heure de la caisse ; un écart sans motif est refusé", async () => {
+    // Les ventes laissées ouvertes par les tests précédents sont d'abord réglées.
+    const open = await withRestaurant(ctx.db, restaurantId, (tx) =>
+      tx.select().from(schema.orders).where(eq(schema.orders.status, "open")),
+    );
+    if (open.length > 0) {
+      await push(open.map((order) => cashPayment(order.id, order.total)));
+    }
+    const current = (await (
+      await ctx.app.request("/v1/device/cash-sessions/current", asDevice(token))
+    ).json()) as { id: string; summary: { expectedCash: number } };
+    expect(current.id).toBe(sessionId);
+    const close = (countedCash: number, varianceReason: string | null) => ({
+      id: id(),
+      type: "cash_session.closed",
+      occurredAt: at(59),
+      payload: { sessionId, staffMemberId: cashier, countedCash, varianceReason, approvedBy: null },
+    });
+    const wrong = close(current.summary.expectedCash - 1_000, null);
+    const right = close(current.summary.expectedCash, null);
+    const result = await push([wrong, right]);
+    expect(result.results.map((r) => [r.status, r.code])).toEqual([
+      ["rejected", "VARIANCE_REASON_REQUIRED"],
+      ["accepted", null],
+    ]);
+    const row = await withRestaurant(ctx.db, restaurantId, async (tx) => {
+      const [found] = await tx
+        .select()
+        .from(schema.cashSessions)
+        .where(eq(schema.cashSessions.id, sessionId));
+      return found;
+    });
+    expect(row?.closedAt?.toISOString()).toBe(right.occurredAt);
+    expect(row?.variance).toBe(0);
   });
 });
 

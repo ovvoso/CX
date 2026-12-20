@@ -155,3 +155,86 @@ export function kitchenTicket(input: Omit<TicketInput, "restaurant" | "cashierNa
   blocks.push({ kind: "separator", char: "=" }, { kind: "feed", lines: 1 });
   return { blocks, openDrawer: false };
 }
+
+/** Rapport de clôture d'une session de caisse (docs/08, docs/09 « Clôture »). */
+export interface ClosingReportInput {
+  readonly restaurant: Pick<RestaurantHeader, "name">;
+  readonly openedAt: string;
+  readonly openedBy: string;
+  readonly closedAt: string;
+  readonly closedBy: string;
+  /** Manager qui a validé l'écart, `null` sans écart. */
+  readonly approvedBy: string | null;
+  readonly orders: readonly OrderView[];
+  readonly openingFloat: number;
+  readonly expectedCash: number;
+  readonly countedCash: number;
+  readonly totalsByMethod: Readonly<Record<PaymentMethod, number>>;
+  readonly varianceReason: string | null;
+  readonly timezone: string;
+  readonly duplicate?: boolean;
+}
+
+const signedMoney = (amount: number) => (amount > 0 ? `+${money(amount)}` : money(amount));
+
+/**
+ * Ticket de clôture (rapport Z) : qui a ouvert et fermé, nombre de ventes, total par moyen de
+ * paiement, espèces attendues, comptées, écart et son motif. Il se garde avec le fond de caisse.
+ */
+export function closingTicket(input: ClosingReportInput): Ticket {
+  const { orders, timezone } = input;
+  const paid = orders.filter((order) => order.status !== "cancelled");
+  const cancelled = orders.length - paid.length;
+  const revenue = paid.reduce((sum, order) => sum + order.total, 0);
+  const variance = input.countedCash - input.expectedCash;
+  const numbers = paid.map((order) => order.number);
+
+  const blocks: TicketBlock[] = [
+    { kind: "text", text: input.restaurant.name, align: "center", bold: true },
+    { kind: "text", text: "CLÔTURE DE CAISSE", align: "center", bold: true, large: true },
+    ...duplicateMark(input.duplicate ?? false),
+    { kind: "separator" },
+    { kind: "columns", left: "Ouverture", right: formatTicketDate(input.openedAt, timezone) },
+    { kind: "text", text: `   par ${input.openedBy}` },
+    { kind: "columns", left: "Clôture", right: formatTicketDate(input.closedAt, timezone) },
+    { kind: "text", text: `   par ${input.closedBy}` },
+    { kind: "separator" },
+    { kind: "columns", left: `Ventes (${paid.length})`, right: money(revenue), bold: true },
+  ];
+  if (numbers.length > 0) {
+    blocks.push({ kind: "text", text: `   Tickets ${numbers[0]} à ${numbers.at(-1)}` });
+  }
+  if (cancelled > 0) {
+    blocks.push({ kind: "columns", left: "Ventes annulées", right: String(cancelled) });
+  }
+  blocks.push({ kind: "separator" });
+  for (const [method, label] of Object.entries(PAYMENT_METHODS) as [PaymentMethod, string][]) {
+    blocks.push({ kind: "columns", left: label, right: money(input.totalsByMethod[method]) });
+  }
+  blocks.push(
+    { kind: "separator" },
+    { kind: "columns", left: "Fond de caisse", right: money(input.openingFloat) },
+    { kind: "columns", left: "Espèces attendues", right: money(input.expectedCash) },
+    { kind: "columns", left: "Espèces comptées", right: money(input.countedCash), bold: true },
+    {
+      kind: "columns",
+      left: variance === 0 ? "Écart" : variance > 0 ? "Écart (excédent)" : "Écart (manque)",
+      right: signedMoney(variance),
+      bold: true,
+    },
+  );
+  if (variance !== 0) {
+    if (input.varianceReason !== null) {
+      blocks.push({ kind: "text", text: `Motif : ${input.varianceReason}` });
+    }
+    if (input.approvedBy !== null) {
+      blocks.push({ kind: "text", text: `Validé par ${input.approvedBy}` });
+    }
+  }
+  blocks.push(
+    { kind: "separator" },
+    { kind: "text", text: "Signature :" },
+    { kind: "feed", lines: 3 },
+  );
+  return { blocks, openDrawer: false };
+}

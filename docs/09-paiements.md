@@ -92,6 +92,18 @@ Chaque règle est couverte par des tests (couverture 100 % à l'étape 1). Les e
 
 - Chaque paiement est rattaché à une **session de caisse** ouverte.
 - À la clôture : total attendu par moyen de paiement, montant compté (espèces), écart, signature du responsable (PIN).
+
+### Clôture sur la caisse (étape 7)
+
+- Bouton « Clôturer » dans l'en-tête, pour tout employé. Impossible tant qu'une vente reste à encaisser : on l'encaisse ou on l'annule d'abord.
+- La caisse montre le fond de caisse, les espèces encaissées, les espèces attendues et les totaux mobile money. L'employé saisit les espèces comptées ; l'écart s'affiche aussitôt (« Juste », « Manque 5 000 GNF », « Excédent 2 000 GNF »).
+- Écart non nul : motif obligatoire, puis PIN d'un manager ou du propriétaire, vérifié sur la caisse comme à la connexion (même blocage après 5 essais ratés). Un manager qui clôture lui-même valide avec sa propre session.
+- La clôture est une action du journal (`cash_session.closed`, docs/07) : elle se fait hors ligne et part au serveur avec le reste. Le serveur refait les mêmes contrôles.
+- Le rapport de clôture s'affiche et s'imprime (docs/08) ; la caisse revient à « Ouvrir la caisse ».
+
+| Comptage et écart | Rapport de clôture |
+|---|---|
+| ![Clôture](assets/caisse/cloture.png) | ![Rapport](assets/caisse/cloture-rapport.png) |
 - Remboursement = paiement négatif lié à la commande d'origine, avec motif et validation manager.
 
 ## API de la caisse (étape 2c)
@@ -118,4 +130,4 @@ Toutes les routes exigent le jeton d'appareil ; chaque envoi porte l'employé qu
 - Les futures clés d'API des opérateurs sont des secrets serveur (jamais sur la caisse).
 
 ---
-_Dernière révision : 19/12/2026 (étape 2c : API de la caisse)_
+_Dernière révision : 20/12/2026_

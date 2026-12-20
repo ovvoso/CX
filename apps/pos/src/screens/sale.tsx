@@ -1,16 +1,18 @@
 import type { MenuProduct } from "@cx/contracts";
 import { Alert, Button, Logo } from "@cx/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { LogOut, Printer } from "lucide-react";
+import { ClipboardList, Lock, LogOut, Printer } from "lucide-react";
 import { useState } from "react";
 import { v7 as uuidv7 } from "uuid";
 import { CartPanel } from "../components/cart-panel.tsx";
 import { CheckoutDialog } from "../components/checkout-dialog.tsx";
+import { CloseSessionDialog } from "../components/close-session.tsx";
 import { OpenSession } from "../components/open-session.tsx";
 import { OptionsDialog } from "../components/options-dialog.tsx";
 import { PrintIndicator } from "../components/print-status.tsx";
 import { PrinterSettingsDialog } from "../components/printer-settings.tsx";
 import { CategoryBar, ProductGrid } from "../components/product-grid.tsx";
+import { SalesDialog } from "../components/sales-dialog.tsx";
 import { SyncIndicator } from "../components/sync-indicator.tsx";
 import { errorMessage } from "../lib/api.ts";
 import { useCart } from "../lib/cart-store.ts";
@@ -24,6 +26,9 @@ export function SaleScreen() {
   const failure = useCaisse((store) => store.failure);
   const day = useCaisse((store) => store.state?.day);
   const [printerSettings, setPrinterSettings] = useState(false);
+  const [sales, setSales] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const open = day?.session != null;
   const manager = staff?.role === "manager" || staff?.role === "owner";
 
   return (
@@ -36,6 +41,16 @@ export function SaleScreen() {
         <div className="flex items-center gap-3">
           <PrintIndicator />
           <SyncIndicator />
+          {open ? (
+            <>
+              <Button variant="secondary" onClick={() => setSales(true)}>
+                <ClipboardList size={18} aria-hidden="true" /> Ventes
+              </Button>
+              <Button variant="secondary" onClick={() => setClosing(true)}>
+                <Lock size={18} aria-hidden="true" /> Clôturer
+              </Button>
+            </>
+          ) : null}
           {manager ? (
             <Button variant="secondary" onClick={() => setPrinterSettings(true)}>
               <Printer size={18} aria-hidden="true" /> Imprimante
@@ -61,6 +76,8 @@ export function SaleScreen() {
         <SaleWorkspace />
       )}
       {printerSettings ? <PrinterSettingsDialog onClose={() => setPrinterSettings(false)} /> : null}
+      {sales ? <SalesDialog onClose={() => setSales(false)} /> : null}
+      {closing ? <CloseSessionDialog onClose={() => setClosing(false)} /> : null}
     </div>
   );
 }

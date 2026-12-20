@@ -7,11 +7,12 @@ import {
   type PrintJob,
   waitingPrintJobs,
 } from "@cx/db-local";
-import { customerTicket, kitchenTicket, type Ticket } from "@cx/printing";
+import { closingTicket, customerTicket, kitchenTicket, type Ticket } from "@cx/printing";
 import { v7 as uuidv7 } from "uuid";
 import { z } from "zod";
 import { create } from "zustand";
 import type { Caisse } from "../local/caisse.ts";
+import type { ClosedSession } from "../local/day.ts";
 import { useCaisse } from "../local/store.ts";
 import { printErrorMessage, sendTicket } from "./drivers.ts";
 import { usePrinterSettings } from "./settings.ts";
@@ -137,6 +138,43 @@ export async function printSale(order: OrderView, options: { duplicate?: boolean
   for (const job of jobs) {
     await addPrintJob(caisse.db, { ...job, ticket: JSON.stringify(job.ticket), createdAt });
   }
+  await processPrintQueue();
+}
+
+/**
+ * Met en file le rapport de clôture d'une session. Imprimé une fois à la clôture ; chaque
+ * réimpression est un duplicata.
+ */
+export async function printClosing(closed: ClosedSession, options: { duplicate?: boolean } = {}) {
+  const caisse = currentCaisse();
+  if (caisse === null || usePrinterSettings.getState().connection.kind === "none") {
+    return;
+  }
+  const { restaurant, staff, timezone } = caisse.getState();
+  const duplicate = options.duplicate ?? false;
+  const nameOf = (id: string) => staff?.find((member) => member.id === id)?.fullName ?? "Employé";
+  const ticket = closingTicket({
+    restaurant: { name: restaurant?.name ?? "" },
+    openedAt: closed.session.openedAt,
+    openedBy: nameOf(closed.session.openedBy),
+    closedAt: closed.closedAt,
+    closedBy: nameOf(closed.closedBy),
+    approvedBy: closed.approvedBy === null ? null : nameOf(closed.approvedBy),
+    orders: closed.orders,
+    openingFloat: closed.summary.openingFloat,
+    expectedCash: closed.summary.expectedCash,
+    countedCash: closed.countedCash,
+    totalsByMethod: closed.summary.totalsByMethod,
+    varianceReason: closed.varianceReason,
+    timezone,
+    duplicate,
+  });
+  await addPrintJob(caisse.db, {
+    id: duplicate ? uuidv7() : `${closed.session.id}:cloture`,
+    label: `Rapport de clôture${duplicate ? " (duplicata)" : ""}`,
+    ticket: JSON.stringify(ticket),
+    createdAt: new Date().toISOString(),
+  });
   await processPrintQueue();
 }
 
